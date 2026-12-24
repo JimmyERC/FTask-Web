@@ -1,0 +1,195 @@
+<a
+  routerLink="/proyectos"
+  class="text-muted-foreground hover:text-foreground mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm"
+>
+  <ng-icon name="lucideArrowLeft" /> Proyectos
+</a>
+
+@if (project.error(); as error) {
+  <ft-load-error [error]="error" (retry)="reload()" />
+} @else if (!project.hasValue()) {
+  <hlm-skeleton class="h-12 w-72" />
+  <hlm-skeleton class="mt-6 h-32 rounded-xl" />
+} @else {
+  @let current = project.value();
+  <ft-page-header [heading]="current.name" [description]="current.description ?? ''">
+    @if (current.status === 'COMPLETED') {
+      <button hlmBtn type="button" variant="outline" size="lg" (click)="reopen(current)">
+        <ng-icon name="lucideRotateCcw" /> Reabrir
+      </button>
+    } @else {
+      <button hlmBtn type="button" variant="outline" size="lg" (click)="complete(current)">
+        <ng-icon name="lucideCheck" /> Completar
+      </button>
+    }
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-lg"
+      aria-label="Más acciones del proyecto"
+      align="end"
+      [hlmDropdownMenuTrigger]="projectMenu"
+    >
+      <ng-icon name="lucideEllipsis" />
+    </button>
+  </ft-page-header>
+
+  <ng-template #projectMenu>
+    <div hlmDropdownMenu class="w-48">
+      <button hlmDropdownMenuItem type="button" (triggered)="edit(current)">
+        <ng-icon name="lucidePencil" /> Editar
+      </button>
+      <button hlmDropdownMenuItem type="button" variant="destructive" (triggered)="remove(current)">
+        <ng-icon name="lucideTrash2" /> Eliminar
+      </button>
+    </div>
+  </ng-template>
+
+  <section
+    class="bg-card shadow-card mt-6 grid gap-5 rounded-xl p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-8"
+    aria-label="Avance"
+  >
+    <ft-status-badge [status]="current.status" />
+    <ft-pomodoro-count
+      [completed]="current.completedPomodoros"
+      [estimated]="current.estimatedPomodoros"
+    />
+    @if (finish(); as finish) {
+      <p class="text-sm">
+        <span class="text-muted-foreground block">Faltan {{ finish.length }} con descansos</span>
+        <span class="font-medium">Si empiezas ya, terminas el {{ finish.at }}</span>
+      </p>
+    }
+  </section>
+
+  <section class="bg-card shadow-card mt-4 rounded-xl p-5" aria-labelledby="tasks-title">
+    <h2 id="tasks-title" class="text-lg font-semibold">Tareas</h2>
+
+    <form [formRoot]="form" class="mt-4 flex flex-wrap items-start gap-2">
+      <input
+        hlmInput
+        type="text"
+        autocomplete="off"
+        class="min-w-52 flex-1"
+        placeholder="Añade una tarea"
+        aria-label="Nombre de la tarea"
+        aria-describedby="new-task-error"
+        [formField]="form.name"
+      />
+      <label class="flex items-center gap-2 text-sm">
+        <input
+          hlmInput
+          type="number"
+          inputmode="numeric"
+          class="w-18"
+          aria-label="Pomodoros estimados"
+          aria-describedby="new-task-error"
+          [formField]="form.estimatedPomodoros"
+        />
+        {{ form.estimatedPomodoros().value() === 1 ? 'Pomodoro' : 'Pomodoros' }}
+      </label>
+      <button hlmBtn type="submit" [disabled]="form().submitting()">
+        <ng-icon name="lucidePlus" /> Añadir
+      </button>
+      <p
+        id="new-task-error"
+        class="text-destructive w-full text-sm empty:hidden"
+        aria-live="polite"
+      >
+        {{ formMessage() }}
+      </p>
+      <ft-form-error class="w-full empty:hidden" [of]="form" />
+    </form>
+    @if (current.status === 'COMPLETED') {
+      <p class="text-muted-foreground mt-2 text-sm">Si añades una tarea, el proyecto se reabre.</p>
+    }
+
+    @if (tasks.error(); as error) {
+      <ft-load-error class="mt-4" [error]="error" (retry)="tasks.reload()" />
+    } @else if (tasks.status() === 'loading') {
+      <hlm-skeleton class="mt-4 h-40" />
+    } @else {
+      <ul class="mt-4">
+        @for (task of sorted(); track task.id) {
+          <li
+            class="border-border flex items-center gap-3 border-t py-3"
+            animate.enter="row-enter"
+            animate.leave="row-leave"
+          >
+            <hlm-checkbox
+              [checked]="task.status === 'COMPLETED'"
+              [aria-label]="'Completar ' + task.name"
+              (checkedChange)="toggleTask(task)"
+            />
+            <div class="min-w-0 flex-1">
+              <p
+                class="break-words"
+                [class]="
+                  task.status === 'COMPLETED' ? 'text-muted-foreground line-through' : 'font-medium'
+                "
+              >
+                {{ task.name }}
+              </p>
+              @if (task.description) {
+                <p class="text-muted-foreground line-clamp-2 text-sm break-words">
+                  {{ task.description }}
+                </p>
+              }
+              <p class="text-muted-foreground tabular text-sm sm:hidden">
+                {{ task.completedPomodoros }} de
+                {{ plural(task.estimatedPomodoros, 'Pomodoro', 'Pomodoros') }}
+              </p>
+            </div>
+            <ft-pomodoro-count
+              class="w-40 shrink-0 max-sm:hidden"
+              [completed]="task.completedPomodoros"
+              [estimated]="task.estimatedPomodoros"
+            />
+            <button
+              hlmBtn
+              type="button"
+              variant="secondary"
+              [attr.aria-label]="'Enfocar: ' + task.name"
+              (click)="focusOn(task)"
+            >
+              <ng-icon name="lucidePlay" /> <span class="max-md:hidden">Enfocar</span>
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon"
+              align="end"
+              [attr.aria-label]="'Más acciones de ' + task.name"
+              [hlmDropdownMenuTrigger]="taskMenu"
+            >
+              <ng-icon name="lucideEllipsis" />
+            </button>
+            <ng-template #taskMenu>
+              <div hlmDropdownMenu class="w-44">
+                <button hlmDropdownMenuItem type="button" (triggered)="editTask(task)">
+                  <ng-icon name="lucidePencil" /> Editar
+                </button>
+                <button
+                  hlmDropdownMenuItem
+                  type="button"
+                  variant="destructive"
+                  (triggered)="removeTask(task)"
+                >
+                  <ng-icon name="lucideTrash2" /> Eliminar
+                </button>
+              </div>
+            </ng-template>
+          </li>
+        }
+      </ul>
+      @if (!sorted().length) {
+        <ft-empty-state
+          heading="Divide el proyecto en tareas"
+          description="Escribe la primera arriba y estima cuántos Pomodoros te llevará."
+        />
+      }
+    }
+  </section>
+}
