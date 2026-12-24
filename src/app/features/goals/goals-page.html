@@ -1,0 +1,262 @@
+@if (years.error() ?? list.error(); as error) {
+  <ft-page-header heading="Metas del año" />
+  <ft-load-error class="mt-6" [error]="error" (retry)="years.reload(); source.reload()" />
+} @else if (years.hasValue() && !years.value().length) {
+  <ft-page-header heading="Metas del año" />
+  <ft-empty-state
+    class="mt-6"
+    heading="Empieza tu lista"
+    description="Escribe todo lo que quieres hacer en el año, repartido en secciones: libros, viajes, regalos…"
+  >
+    <div class="flex flex-wrap justify-center gap-2">
+      @for (year of missing(); track year; let first = $first) {
+        <button
+          hlmBtn
+          type="button"
+          [variant]="first ? 'default' : 'outline'"
+          (click)="createYear(year)"
+        >
+          Crear la lista de {{ year }}
+        </button>
+      }
+    </div>
+  </ft-empty-state>
+} @else if (!list.hasValue()) {
+  <hlm-skeleton class="h-12 w-96 max-w-full" />
+  <hlm-skeleton class="mt-6 h-72 rounded-xl" />
+} @else {
+  @let current = list.value();
+  <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+    <ft-progress-ring class="w-28 shrink-0" [value]="current.done" [max]="current.total" />
+    <ft-page-header
+      class="flex-1 basis-80"
+      [heading]="heading()"
+      [description]="current.done === 1 ? 'Ya hiciste una.' : 'Ya hiciste ' + current.done + '.'"
+    >
+      @if (!current.closed) {
+        <button hlmBtn type="button" size="lg" (click)="editSection({ year: current.year })">
+          <ng-icon name="lucidePlus" /> Nueva sección
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          align="end"
+          aria-label="Más acciones de la lista"
+          [hlmDropdownMenuTrigger]="listMenu"
+        >
+          <ng-icon name="lucideEllipsis" />
+        </button>
+        <ng-template #listMenu>
+          <div hlmDropdownMenu class="w-52">
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              variant="destructive"
+              (triggered)="removeYear(current)"
+            >
+              <ng-icon name="lucideTrash2" /> Eliminar la lista
+            </button>
+          </div>
+        </ng-template>
+      }
+    </ft-page-header>
+  </div>
+
+  <div class="mt-6 flex flex-wrap items-center gap-2">
+    <ft-filter-tabs
+      label="Año"
+      [tabs]="tabs()"
+      [value]="current.year"
+      (valueChange)="show($event)"
+    />
+    @for (year of missing(); track year) {
+      <button hlmBtn type="button" variant="ghost" (click)="createYear(year)">
+        <ng-icon name="lucidePlus" /> Lista de {{ year }}
+      </button>
+    }
+  </div>
+
+  @if (current.closed) {
+    <p
+      class="bg-secondary text-secondary-foreground mt-4 flex items-center gap-2 rounded-lg px-4 py-3 text-sm"
+    >
+      <ng-icon name="lucideLock" class="shrink-0" />
+      {{ current.year }} ya terminó. Su lista queda guardada tal como acabó.
+    </p>
+  }
+
+  <div
+    cdkDropListGroup
+    class="mt-5 columns-1 gap-4 transition-opacity lg:columns-2 2xl:columns-3"
+    [class.opacity-60]="list.status() === 'loading'"
+  >
+    @for (
+      section of current.sections;
+      track section.id;
+      let i = $index, first = $first, last = $last
+    ) {
+      <section
+        class="bg-card shadow-card mb-4 break-inside-avoid rounded-xl p-5"
+        animate.enter="row-enter"
+        [attr.aria-labelledby]="section.id"
+      >
+        <ng-container
+          *ngTemplateOutlet="
+            header;
+            context: { $implicit: section, index: i, first, last, level: 2 }
+          "
+        />
+        <ng-container *ngTemplateOutlet="items; context: { $implicit: section }" />
+        @for (
+          sub of section.subsections;
+          track sub.id;
+          let j = $index, first = $first, last = $last
+        ) {
+          <div class="border-border mt-3 border-t pt-3">
+            <ng-container
+              *ngTemplateOutlet="
+                header;
+                context: { $implicit: sub, index: j, first, last, level: 3 }
+              "
+            />
+            <ng-container *ngTemplateOutlet="items; context: { $implicit: sub }" />
+          </div>
+        }
+      </section>
+    }
+  </div>
+  @if (!current.sections.length) {
+    <ft-empty-state
+      heading="Esta lista está vacía"
+      description="Crea una sección, por ejemplo «Libros», y añade ahí tus metas."
+    >
+      @if (!current.closed) {
+        <button hlmBtn type="button" (click)="editSection({ year: current.year })">
+          Nueva sección
+        </button>
+      }
+    </ft-empty-state>
+  }
+
+  <ng-template
+    #header
+    let-section
+    let-i="index"
+    let-first="first"
+    let-last="last"
+    let-level="level"
+  >
+    <header class="flex items-center gap-2">
+      <span
+        [id]="section.id"
+        role="heading"
+        [attr.aria-level]="level"
+        class="min-w-0 flex-1 font-semibold break-words"
+        [class.text-lg]="level === 2"
+      >
+        @if (section.icon) {
+          <span aria-hidden="true">{{ section.icon }}</span>
+        }
+        {{ section.name }}
+      </span>
+      @if (!current.closed) {
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          [attr.aria-label]="'Añadir meta a ' + section.name"
+          (click)="editItem(section.id)"
+        >
+          <ng-icon name="lucidePlus" />
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          align="end"
+          [attr.aria-label]="'Más acciones de ' + section.name"
+          [hlmDropdownMenuTrigger]="sectionMenu"
+        >
+          <ng-icon name="lucideEllipsis" />
+        </button>
+        <ng-template #sectionMenu>
+          <div hlmDropdownMenu class="w-52">
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              (triggered)="editSection({ year: current.year, section })"
+            >
+              <ng-icon name="lucidePencil" /> Editar
+            </button>
+            @if (level === 2) {
+              <button
+                hlmDropdownMenuItem
+                type="button"
+                (triggered)="editSection({ year: current.year, parent: section })"
+              >
+                <ng-icon name="lucideFolderPlus" /> Añadir subsección
+              </button>
+            }
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              [disabled]="first"
+              (triggered)="moveSection(section, i - 1)"
+            >
+              <ng-icon name="lucideArrowUp" /> Subir
+            </button>
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              [disabled]="last"
+              (triggered)="moveSection(section, i + 1)"
+            >
+              <ng-icon name="lucideArrowDown" /> Bajar
+            </button>
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              variant="destructive"
+              (triggered)="removeSection(section)"
+            >
+              <ng-icon name="lucideTrash2" /> Eliminar
+            </button>
+          </div>
+        </ng-template>
+      }
+    </header>
+  </ng-template>
+
+  <ng-template #items let-section>
+    <ul
+      cdkDropList
+      class="mt-1 min-h-6"
+      [cdkDropListData]="section.id"
+      [cdkDropListDisabled]="current.closed"
+      (cdkDropListDropped)="drop($event)"
+    >
+      @for (item of section.items; track item.id; let i = $index, first = $first, last = $last) {
+        <li cdkDrag [cdkDragData]="item">
+          <ft-plan-row
+            class="px-1"
+            [item]="item"
+            [today]="today()"
+            [recurring]="item.recurring"
+            [readonly]="current.closed"
+            [first]="first"
+            [last]="last"
+            (toggled)="toggle(item)"
+            (edit)="editItem(section.id, item)"
+            (moved)="move(item, section.id, i + $event)"
+            (convert)="convert(item)"
+            (remove)="removeItem(item)"
+          />
+        </li>
+      }
+    </ul>
+  </ng-template>
+}

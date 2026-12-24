@@ -1,0 +1,79 @@
+<ft-page-header heading="Semana" [description]="range() ? description() : ''">
+  @if (!readonly()) {
+    <button hlmBtn type="button" size="lg" (click)="edit({})">
+      <ng-icon name="lucidePlus" /> Añadir tarea
+    </button>
+  }
+</ft-page-header>
+
+<ft-filter-tabs class="mt-6" label="Semana" [tabs]="sides" [(value)]="side" />
+
+@if (week.error(); as error) {
+  <ft-load-error class="mt-5" [error]="error" (retry)="source.reload()" />
+} @else if (!week.hasValue()) {
+  <div class="mt-5 grid gap-4 lg:grid-cols-3">
+    @for (column of [1, 2, 3]; track column) {
+      <hlm-skeleton class="h-64 rounded-xl" />
+    }
+  </div>
+} @else {
+  <div
+    cdkDropListGroup
+    class="mt-5 grid items-start gap-4 transition-opacity lg:grid-cols-3"
+    [class.opacity-60]="week.status() === 'loading'"
+  >
+    @for (group of groups(); track group.id) {
+      <section class="bg-card shadow-card rounded-xl p-5" [attr.aria-labelledby]="group.id">
+        <header class="flex items-baseline justify-between gap-3">
+          <h2 [id]="group.id" class="text-lg font-semibold">{{ group.label }}</h2>
+          @if (group.items.length) {
+            <span class="text-muted-foreground tabular text-sm">
+              {{ group.done }} de {{ group.items.length }}
+            </span>
+          }
+        </header>
+        <ul
+          cdkDropList
+          class="mt-2 min-h-14"
+          [cdkDropListData]="group.id"
+          [cdkDropListDisabled]="readonly()"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @for (item of group.items; track item.id; let i = $index, first = $first, last = $last) {
+            <li cdkDrag [cdkDragData]="item">
+              <ft-plan-row
+                class="px-1"
+                [item]="item"
+                [today]="today()"
+                [readonly]="readonly()"
+                [first]="first"
+                [last]="last"
+                (toggled)="toggle(item)"
+                (edit)="edit({ item })"
+                (moved)="move(item, group.id, i + $event)"
+                (convert)="convert(item)"
+                (remove)="remove(item)"
+              />
+            </li>
+          } @empty {
+            <li class="text-muted-foreground py-3 text-sm">
+              {{ readonly() ? 'No hubo nada en este grupo.' : group.hint }}
+            </li>
+          }
+        </ul>
+        @if (!readonly()) {
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="sm"
+            [attr.aria-label]="'Añadir a ' + group.label"
+            (click)="edit({ category: group.id })"
+          >
+            <ng-icon name="lucidePlus" /> Añadir
+          </button>
+        }
+      </section>
+    }
+  </div>
+}
