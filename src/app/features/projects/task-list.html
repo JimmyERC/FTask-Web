@@ -25,6 +25,9 @@
   <button hlmBtn type="submit" [disabled]="form().submitting()">
     <ng-icon name="lucidePlus" /> Añadir
   </button>
+  <button hlmBtn type="button" variant="outline" (click)="openTemplates()">
+    <ng-icon name="lucideLayers" /> Plantillas
+  </button>
   <p id="new-task-error" class="text-destructive w-full text-sm empty:hidden" aria-live="polite">
     {{ formMessage() }}
   </p>

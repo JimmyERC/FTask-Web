@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
-  applyEach,
+  apply,
   applyWhen,
   form,
   FormField,
@@ -10,8 +10,6 @@ import {
   min,
   required,
 } from '@angular/forms/signals';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideX } from '@ng-icons/lucide';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmButton } from '@ui/button';
 import { HlmDialogDescription, HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
@@ -19,10 +17,10 @@ import { HlmInput } from '@ui/input';
 import { FilterTabs } from '@components/filter-tabs';
 import { NativeSelect } from '@components/native-select';
 import { projectsResource } from '@features/projects/projects-api';
+import { newTaskRow, TaskRows, taskRowsSchema } from '@features/projects/task-rows';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
-import { plural } from '@lib/text';
 import { ConversionApi } from './conversion-api';
 import type { PlanItem, PlanKind } from './plans.types';
 
@@ -38,7 +36,6 @@ type Target = 'task' | 'project';
   imports: [
     FormField,
     FormRoot,
-    NgIcon,
     HlmButton,
     HlmDialogHeader,
     HlmDialogTitle,
@@ -47,10 +44,10 @@ type Target = 'task' | 'project';
     HlmInput,
     FilterTabs,
     NativeSelect,
+    TaskRows,
     FormError,
     FormFieldLayout,
   ],
-  providers: [provideIcons({ lucidePlus, lucideX })],
   template: `
     <hlm-dialog-header>
       <h2 hlmDialogTitle>Convertir «{{ context.item.title }}»</h2>
@@ -86,49 +83,7 @@ type Target = 'task' | 'project';
         <ft-field label="Nombre del proyecto" [of]="form.name">
           <input hlmInput type="text" autocomplete="off" [formField]="form.name" />
         </ft-field>
-        <fieldset class="grid gap-2">
-          <legend class="mb-2 text-sm font-medium">
-            Primeras tareas y sus Pomodoros
-            <span class="text-muted-foreground font-normal">({{ total() }} en total)</span>
-          </legend>
-          @for (task of form.tasks; track task; let i = $index) {
-            <div class="flex items-start gap-2" animate.enter="row-enter">
-              <input
-                hlmInput
-                type="text"
-                autocomplete="off"
-                class="flex-1"
-                [attr.aria-label]="'Nombre de la tarea ' + (i + 1)"
-                [formField]="task.name"
-              />
-              <input
-                hlmInput
-                type="number"
-                inputmode="numeric"
-                class="w-18"
-                [attr.aria-label]="'Pomodoros de la tarea ' + (i + 1)"
-                [formField]="task.estimatedPomodoros"
-              />
-              <button
-                hlmBtn
-                type="button"
-                variant="ghost"
-                size="icon"
-                [attr.aria-label]="'Quitar la tarea ' + (i + 1)"
-                [disabled]="model().tasks.length === 1"
-                (click)="removeTask(i)"
-              >
-                <ng-icon name="lucideX" />
-              </button>
-            </div>
-          }
-          <p class="text-destructive text-sm empty:hidden" aria-live="polite">
-            {{ taskMessage() }}
-          </p>
-          <button hlmBtn type="button" variant="ghost" class="w-fit" (click)="addTask()">
-            <ng-icon name="lucidePlus" /> Otra tarea
-          </button>
-        </fieldset>
+        <ft-task-rows legend="Primeras tareas y sus Pomodoros" [rows]="form.tasks" />
       }
       <ft-form-error [of]="form" />
       <hlm-dialog-footer>
@@ -156,7 +111,7 @@ export class ConvertDialog {
     projectId: '',
     estimatedPomodoros: 1,
     name: this.context.item.title.slice(0, 100),
-    tasks: [{ name: '', estimatedPomodoros: 1 }],
+    tasks: [newTaskRow()],
   });
 
   protected readonly form = form(
@@ -177,46 +132,12 @@ export class ConvertDialog {
         (project) => {
           required(project.name, { message: 'Ponle un nombre al proyecto.' });
           maxLength(project.name, 100, { message: 'Usa 100 caracteres o menos.' });
-          applyEach(project.tasks, (task) => {
-            required(task.name, { message: 'Ponle un nombre a cada tarea.' });
-            maxLength(task.name, 200, { message: 'Usa 200 caracteres o menos por tarea.' });
-            required(task.estimatedPomodoros, { message: 'Estima cada tarea.' });
-            min(task.estimatedPomodoros, 1, { message: 'Estima entre 1 y 100 Pomodoros.' });
-            max(task.estimatedPomodoros, 100, { message: 'Estima entre 1 y 100 Pomodoros.' });
-          });
+          apply(project.tasks, taskRowsSchema);
         },
       );
     },
     { submission: { action: onSubmit(() => this.convert()) } },
   );
-
-  protected readonly total = computed(() =>
-    plural(
-      this.model().tasks.reduce((sum, task) => sum + (task.estimatedPomodoros || 0), 0),
-      'Pomodoro',
-      'Pomodoros',
-    ),
-  );
-  protected readonly taskMessage = computed(() => {
-    for (const task of this.form.tasks) {
-      const failed = [task.name(), task.estimatedPomodoros()].find(
-        (field) => field.touched() && field.invalid(),
-      );
-      if (failed) return failed.errors()[0]?.message;
-    }
-    return undefined;
-  });
-
-  protected addTask(): void {
-    this.model.update((model) => ({
-      ...model,
-      tasks: [...model.tasks, { name: '', estimatedPomodoros: 1 }],
-    }));
-  }
-
-  protected removeTask(index: number): void {
-    this.model.update((model) => ({ ...model, tasks: model.tasks.toSpliced(index, 1) }));
-  }
 
   private async convert(): Promise<void> {
     const { projectId, estimatedPomodoros, name, tasks } = this.model();
@@ -227,7 +148,10 @@ export class ConvertDialog {
         estimatedPomodoros,
       });
     } else {
-      await this.api.toProject(kind, item.id, { name, tasks });
+      await this.api.toProject(kind, item.id, {
+        name,
+        tasks: tasks.map(({ name, estimatedPomodoros }) => ({ name, estimatedPomodoros })),
+      });
     }
     this.ref.close(true);
   }
