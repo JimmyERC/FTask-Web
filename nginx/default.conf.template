@@ -1,0 +1,41 @@
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+
+  # Profile pictures: the API accepts up to 2 MB.
+  client_max_body_size 3m;
+
+  gzip on;
+  gzip_types text/css application/javascript image/svg+xml application/json;
+
+  # The API has no CORS: the browser asks this origin and nginx forwards it.
+  location /api/ {
+    # DNS is resolved on every request, because the hosting may move the API.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=60s ipv6=off;
+    set $api ${FTASK_API_URL};
+    proxy_pass $api;
+    proxy_ssl_server_name on;
+    proxy_set_header Host $proxy_host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    # A free Render instance takes up to a minute to wake up.
+    proxy_read_timeout 90s;
+  }
+
+  include /etc/nginx/security-headers.conf;
+
+  # Hashed names: they never change.
+  location ~* "-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$" {
+    include /etc/nginx/security-headers.conf;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+  }
+
+  location / {
+    include /etc/nginx/security-headers.conf;
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}

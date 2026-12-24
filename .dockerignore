@@ -1,0 +1,12 @@
+node_modules
+dist
+.angular
+.nx
+.git
+.vscode
+.claude
+.env*
+coverage
+*.md
+Dockerfile
+.dockerignore
