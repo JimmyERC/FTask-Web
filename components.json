@@ -1,0 +1,7 @@
+{
+  "componentsPath": "src/app/components/ui",
+  "importAlias": "@ui",
+  "buildable": false,
+  "generateAs": "entrypoint",
+  "style": "vega"
+}
