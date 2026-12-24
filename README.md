@@ -36,7 +36,7 @@ npm start
 La aplicación queda en `http://localhost:4200`. Para usar otra API:
 
 ```bash
-FTASK_API_URL=https://ftask-api.onrender.com npm start
+FTASK_API_URL=https://p01--ftask-api--zphkxgfgsvx5.code.run npm start
 ```
 
 | Comando           | Qué hace                             |
@@ -93,14 +93,14 @@ La web se publica en Render como **Static Site**:
 
 En **Redirects/Rewrites**, en este orden y ambas de tipo _Rewrite_:
 
-| Source   | Destination                            |
-| -------- | -------------------------------------- |
-| `/api/*` | `https://ftask-api.onrender.com/api/*` |
-| `/*`     | `/index.html`                          |
+| Source   | Destination                                           |
+| -------- | ----------------------------------------------------- |
+| `/api/*` | `https://p01--ftask-api--zphkxgfgsvx5.code.run/api/*` |
+| `/*`     | `/index.html`                                         |
 
 En **Headers**, las cabeceras de `nginx/security-headers.conf` para la ruta `/*`.
 
-La API usa el plan gratuito y se duerme tras 15 minutos sin uso. Antes de enviar una petición, la web comprueba con un `GET` que esté despierta y, si tarda, lo avisa.
+La API está en Northflank, que no la duerme, pero tarda unos 3 minutos en arrancar tras un reinicio. Si pasan 10 minutos sin peticiones, la web comprueba con un `GET` que responda antes de enviar la siguiente y, si tarda, lo avisa.
 
 ### Con Docker
 
@@ -111,7 +111,7 @@ docker build -t ftask-web .
 ```
 
 ```bash
-docker run --rm -p 8088:80 -e FTASK_API_URL=https://ftask-api.onrender.com ftask-web
+docker run --rm -p 8088:80 -e FTASK_API_URL=https://p01--ftask-api--zphkxgfgsvx5.code.run ftask-web
 ```
 
 `FTASK_API_URL` es el origen de la API, sin ruta. Por defecto apunta a la de producción.
