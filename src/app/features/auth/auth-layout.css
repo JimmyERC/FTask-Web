@@ -1,0 +1,66 @@
+.panel {
+  --panel: #5b21b6;
+  --word: min(7.2vw, 18dvh);
+  background: radial-gradient(60% 60% at 50% 40%, rgb(255 255 255 / 0.18), transparent 70%)
+    var(--panel);
+  color: var(--gold);
+}
+:host-context(.dark) .panel {
+  --panel: #45258a;
+}
+.dial {
+  position: absolute;
+  inset: 2rem 0 auto;
+  width: 82%;
+  height: calc(100% - var(--word) * 1.05 - 5rem);
+  margin-inline: auto;
+}
+.disc {
+  fill: var(--gold);
+}
+.ticks {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.hand {
+  stroke: #240e4e;
+  stroke-width: 7;
+  stroke-linecap: round;
+  animation: sweep 60s linear infinite;
+}
+.hub {
+  fill: #240e4e;
+}
+.word {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.5rem;
+  text-align: center;
+  font-size: var(--word);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.word-enter {
+  animation: word-in 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.word-leave {
+  animation: word-out 260ms ease-in forwards;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes word-in {
+  from {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+}
+@keyframes word-out {
+  to {
+    transform: translateY(-40%);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,38 @@
+<div class="bg-card grid h-dvh overflow-hidden lg:grid-cols-2">
+  <!-- The page never scrolls; only the form does, if it cannot fit (a phone with its keyboard). -->
+  <main class="flex min-h-0 flex-col overflow-y-auto px-6 py-6 sm:px-10 short:py-3">
+    <header class="flex items-center justify-between">
+      <a routerLink="/" class="rounded-md"
+        ><ft-brand /><span class="sr-only">, ir al inicio</span></a
+      >
+      <ft-theme-toggle />
+    </header>
+    <div
+      class="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-6 short:py-0 short:**:data-[slot=field]:gap-1"
+    >
+      <router-outlet />
+    </div>
+  </main>
+
+  <aside class="panel relative hidden overflow-hidden lg:block" aria-hidden="true">
+    <svg class="dial" viewBox="-200 -200 400 400">
+      <circle r="150" class="disc" />
+      <g class="ticks">
+        @for (angle of ticks; track angle) {
+          <line
+            y1="-184"
+            [attr.y2]="angle % 30 === 0 ? -164 : -174"
+            [attr.transform]="'rotate(' + angle + ')'"
+          />
+        }
+      </g>
+      <g class="hand"><line y1="18" y2="-138" /></g>
+      <circle r="9" class="hub" />
+    </svg>
+    @for (word of words(); track word) {
+      <p class="word font-display" animate.enter="word-enter" animate.leave="word-leave">
+        {{ word }}
+      </p>
+    }
+  </aside>
+</div>
