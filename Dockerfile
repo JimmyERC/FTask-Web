@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM nginx:1.29-alpine
 # Origin of the API, without a path. It is read when the container starts.
-ENV FTASK_API_URL=https://ftask-api.onrender.com
+ENV FTASK_API_URL=https://p01--ftask-api--zphkxgfgsvx5.code.run
 # Makes the image read the DNS server of the container into NGINX_LOCAL_RESOLVERS.
 ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 # Without the filter, envsubst would also empty $uri, $host and the rest of nginx.

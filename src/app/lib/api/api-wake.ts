@@ -1,6 +1,6 @@
 import { Service, signal } from '@angular/core';
 
-/** The free plan of the API sleeps after 15 minutes without requests. */
+/** After this long without an answer, a restart or a sleeping host may have stopped the API. */
 const ASLEEP_AFTER_MS = 10 * 60_000;
 const NOTICE_AFTER_MS = 3_000;
 const RETRY_EVERY_MS = 3_000;
