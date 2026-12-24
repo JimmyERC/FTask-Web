@@ -12,8 +12,7 @@ import { ProjectsApi } from './projects-api';
 import type { Task, TaskInput } from './projects.types';
 
 export interface TaskDialogContext {
-  projectId: string;
-  task?: Task;
+  task: Task;
 }
 
 @Component({
@@ -32,7 +31,7 @@ export interface TaskDialogContext {
   ],
   template: `
     <hlm-dialog-header>
-      <h2 hlmDialogTitle>{{ context.task ? 'Editar tarea' : 'Nueva tarea' }}</h2>
+      <h2 hlmDialogTitle>Editar tarea</h2>
     </hlm-dialog-header>
     <form [formRoot]="form" class="mt-5 grid gap-5">
       <ft-field label="Nombre" [of]="form.name">
@@ -57,9 +56,7 @@ export interface TaskDialogContext {
       <ft-form-error [of]="form" />
       <hlm-dialog-footer>
         <button hlmBtn type="button" variant="outline" (click)="ref.close()">Cancelar</button>
-        <button hlmBtn type="submit" [disabled]="form().submitting()">
-          {{ context.task ? 'Guardar cambios' : 'Crear tarea' }}
-        </button>
+        <button hlmBtn type="submit" [disabled]="form().submitting()">Guardar cambios</button>
       </hlm-dialog-footer>
     </form>
   `,
@@ -70,9 +67,9 @@ export class TaskDialog {
   protected readonly context = injectBrnDialogContext<TaskDialogContext>();
 
   private readonly model = signal<TaskInput>({
-    name: this.context.task?.name ?? '',
-    description: this.context.task?.description ?? '',
-    estimatedPomodoros: this.context.task?.estimatedPomodoros ?? 1,
+    name: this.context.task.name,
+    description: this.context.task.description ?? '',
+    estimatedPomodoros: this.context.task.estimatedPomodoros,
   });
   protected readonly form = form(
     this.model,
@@ -87,13 +84,7 @@ export class TaskDialog {
     {
       submission: {
         action: onSubmit(async () => {
-          const input = this.model();
-          const { task, projectId } = this.context;
-          this.ref.close(
-            task
-              ? await this.api.updateTask(task.id, input)
-              : await this.api.createTask(projectId, input),
-          );
+          this.ref.close(await this.api.updateTask(this.context.task.id, this.model()));
         }),
       },
     },

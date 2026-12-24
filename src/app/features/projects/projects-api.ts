@@ -14,6 +14,9 @@ export const projectResource = (id: () => string) =>
 export const projectTasksResource = (id: () => string) =>
   httpResource<Task[]>(() => `${PROJECTS}/${id()}/tasks`, { defaultValue: [] });
 
+export const looseTasksResource = () =>
+  httpResource<Task[]>(() => `${TASKS}?withoutProject=true`, { defaultValue: [] });
+
 export const tasksResource = () => httpResource<Task[]>(() => TASKS, { defaultValue: [] });
 
 type Work = 'project' | 'task';
@@ -31,12 +34,19 @@ export class ProjectsApi {
     return this.once(this.http.patch<Project>(`${PROJECTS}/${id}`, input));
   }
 
-  createTask(projectId: string, input: TaskInput): Promise<Task> {
-    return this.once(this.http.post<Task>(`${PROJECTS}/${projectId}/tasks`, input));
+  /** Without a project, the task stands on its own. */
+  createTask(projectId: string | null, input: TaskInput): Promise<Task> {
+    const url = projectId ? `${PROJECTS}/${projectId}/tasks` : TASKS;
+    return this.once(this.http.post<Task>(url, input));
   }
 
   updateTask(id: string, input: TaskInput): Promise<Task> {
     return this.once(this.http.patch<Task>(`${TASKS}/${id}`, input));
+  }
+
+  /** `position` counts every task of its project, completed or not. */
+  moveTask(id: string, position: number): Promise<Task> {
+    return this.once(this.http.patch<Task>(`${TASKS}/${id}`, { position }));
   }
 
   complete(kind: Work, id: string): Promise<unknown> {

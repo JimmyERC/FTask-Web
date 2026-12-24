@@ -16,7 +16,8 @@ export interface PlanItem {
 export type PlanKind = 'week' | 'goal';
 
 export interface TaskConversion {
-  projectId: string;
+  /** Null for a task without a project. */
+  projectId: string | null;
   estimatedPomodoros: number;
 }
 

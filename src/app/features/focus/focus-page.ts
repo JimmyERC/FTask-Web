@@ -19,6 +19,7 @@ import {
   lucideChartColumn,
   lucideFolderKanban,
   lucideImage,
+  lucideListChecks,
   lucideListTodo,
   lucideMaximize,
   lucideMinimize,
@@ -56,6 +57,7 @@ import { TaskPicker } from './task-picker';
       lucideChartColumn,
       lucideFolderKanban,
       lucideImage,
+      lucideListChecks,
       lucideListTodo,
       lucideMaximize,
       lucideMinimize,
@@ -93,6 +95,7 @@ export class FocusPage {
   protected readonly labels = PHASE_LABEL;
   protected readonly links = [
     { path: '/proyectos', label: 'Proyectos', icon: 'lucideFolderKanban' },
+    { path: '/tareas', label: 'Tareas sueltas', icon: 'lucideListChecks' },
     { path: '/semana', label: 'Semana', icon: 'lucideCalendarDays' },
     { path: '/metas', label: 'Metas del año', icon: 'lucideTarget' },
     { path: '/metricas', label: 'Métricas', icon: 'lucideChartColumn' },

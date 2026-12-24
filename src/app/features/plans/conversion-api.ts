@@ -22,8 +22,11 @@ export class ConversionApi {
     return firstValueFrom(this.http.post(`${BASE[kind]}/${id}/convert-to-project`, conversion));
   }
 
-  /** The project where the converted item now lives. */
-  async projectOf({ projectId, taskId }: Pick<PlanItem, 'projectId' | 'taskId'>): Promise<string> {
+  /** The project where the converted item now lives, or null when its task has none. */
+  async projectOf({
+    projectId,
+    taskId,
+  }: Pick<PlanItem, 'projectId' | 'taskId'>): Promise<string | null> {
     if (projectId) return projectId;
     const task = await firstValueFrom(this.http.get<Task>(`/api/v1/tasks/${taskId}`));
     return task.projectId;
