@@ -1,0 +1,234 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/montserrat/wght.css';
+
+/* Low windows, like a laptop with the browser bars: the forms tighten to fit without scrolling. */
+@custom-variant short (@media (max-height: 800px));
+
+/* Same scale as PragmaCRM: roomier spacing and text that grows with the screen. */
+@theme inline {
+  --spacing: 0.3125rem;
+  --text-xs: clamp(0.75rem, 0.35rem + 0.5vw, 0.8125rem);
+  --text-xs--line-height: 1.45;
+  --text-sm: clamp(0.875rem, 0.475rem + 0.5vw, 0.9375rem);
+  --text-sm--line-height: 1.5;
+  --text-base: clamp(1rem, 0.6rem + 0.5vw, 1.0625rem);
+  --text-base--line-height: 1.5;
+  --font-sans: 'Montserrat Variable', system-ui, -apple-system, sans-serif;
+  --color-surface: var(--surface);
+  --color-primary-ink: var(--primary-ink);
+  --color-gold: var(--gold);
+  --color-track: var(--track);
+  --shadow-card: 0 1px 2px rgb(36 14 78 / 0.05), 0 4px 16px -4px rgb(36 14 78 / 0.08);
+  --shadow-float: 0 1px 3px rgb(36 14 78 / 0.07), 0 16px 40px -12px rgb(36 14 78 / 0.22);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+:root {
+  color-scheme: light;
+  /* Brand: purple first, with gold and white (light) or gold and black (dark). White on the
+     gold is only 1.5:1, so the text on gold is always --on-gold, and gold never writes on white. */
+  --gold: #f8cf37;
+  --on-gold: #240e4e;
+  --background: #ffffff;
+  --foreground: #1c0b3d;
+  --surface: #f6f3fb;
+  --card: #ffffff;
+  --card-foreground: #1c0b3d;
+  --popover: #ffffff;
+  --popover-foreground: #1c0b3d;
+  --primary: #5b21b6;
+  --primary-foreground: #ffffff;
+  --primary-ink: #5b21b6;
+  --secondary: #ece4fa;
+  --secondary-foreground: #3b1482;
+  --muted: #f3eefb;
+  --muted-foreground: #625a75;
+  --accent: #f0e9fc;
+  --accent-foreground: #3b1482;
+  --destructive: #c01f3c;
+  --border: #e6def3;
+  --input: #8f84a6;
+  --ring: #7c3aed;
+  --track: #ebe4f7;
+  --chart-1: #5b21b6;
+  --chart-2: #b07d00;
+  --chart-3: #9b7bf0;
+  --chart-4: #d3c8ea;
+  --chart-5: #ebe4f7;
+  --radius: 1rem;
+  --sidebar: #5b21b6;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #f8cf37;
+  --sidebar-primary-foreground: #240e4e;
+  --sidebar-accent: rgb(255 255 255 / 0.14);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #5b21b6;
+  --sidebar-ring: #f8cf37;
+}
+
+.dark {
+  color-scheme: dark;
+  /* Softer than the light theme: deep purples instead of black, and a calmer purple and gold,
+     so nothing glares against the background. */
+  --gold: #e8c65a;
+  --background: #160e28;
+  --foreground: #ebe5f7;
+  --surface: #160e28;
+  --card: #21163b;
+  --card-foreground: #ebe5f7;
+  --popover: #2a1d4a;
+  --popover-foreground: #ebe5f7;
+  --primary: #6b3fc4;
+  --primary-ink: #e8c65a;
+  --secondary: #33245a;
+  --secondary-foreground: #ebe5f7;
+  --muted: #2b1e4c;
+  --muted-foreground: #b3a7cc;
+  --accent: #33245a;
+  --accent-foreground: #ebe5f7;
+  --destructive: #ff8fa0;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.42);
+  --ring: #e8c65a;
+  --track: #33245a;
+  --chart-1: #774dd4;
+  --chart-2: #b98d1e;
+  --chart-3: #a486ee;
+  --chart-4: #4d3b7e;
+  --chart-5: #33245a;
+  --sidebar: #371a70;
+  --sidebar-foreground: #ebe5f7;
+  --sidebar-accent: rgb(255 255 255 / 0.14);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #371a70;
+  --sidebar-ring: #e8c65a;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+  body {
+    background: var(--surface);
+    color: var(--foreground);
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--gold);
+    color: var(--on-gold);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  label:has(input) {
+    cursor: pointer;
+  }
+}
+
+/* Headlines and big numbers: the heaviest Montserrat, set tight. */
+@utility font-display {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The sidebar is purple in both themes, so it takes the light inks. */
+[data-sidebar='sidebar'] {
+  --muted-foreground: #eadffb;
+  --primary-ink: var(--gold);
+  background-image: radial-gradient(90% 45% at 50% 0%, rgb(255 255 255 / 0.1), transparent);
+}
+
+/* Native animations, used with animate.enter / animate.leave. */
+@keyframes ft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ft-drop {
+  to {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.98);
+  }
+}
+@keyframes ft-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+.row-enter {
+  animation: ft-rise 260ms var(--ease-out-quint);
+}
+.row-leave {
+  animation: ft-drop 180ms ease-in forwards;
+}
+.pop {
+  animation: ft-pop 320ms var(--ease-out-quint);
+}
+
+/* Lists sorted with the CDK. */
+.cdk-drag-preview {
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 16px 40px -12px rgb(36 14 78 / 0.4);
+}
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 220ms var(--ease-out-quint);
+}
+
+/* Page changes: a short cross-fade that only moves the content. */
+::view-transition-old(root) {
+  animation: 110ms ease-in both ft-fade-out;
+}
+::view-transition-new(root) {
+  animation: 240ms var(--ease-out-quint) both ft-fade-in;
+}
+@keyframes ft-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ft-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
