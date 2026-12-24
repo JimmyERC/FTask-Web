@@ -1,0 +1,109 @@
+<div class="curtain" aria-hidden="true"><span class="font-display">FT</span></div>
+
+<header class="nav">
+  <a routerLink="/" class="nav-brand">
+    <span class="font-display" aria-hidden="true">FT</span>
+    <span class="sr-only">FTask, inicio</span>
+  </a>
+  <nav aria-label="Secciones">
+    <a href="#proyectos">Proyectos</a>
+    <a href="#planes">Planes</a>
+    <a href="#hora">Tu hora de salida</a>
+  </nav>
+  <ft-theme-toggle />
+  @if (signedIn()) {
+    <a routerLink="/enfoque" class="nav-cta">Abrir FTask</a>
+  } @else {
+    <a routerLink="/acceso" class="nav-login">Entrar</a>
+    <a routerLink="/registro" class="nav-cta">Crear cuenta</a>
+  }
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wash" aria-hidden="true"></div>
+
+    @for (item of current(); track item.id) {
+      <p class="word font-display" aria-hidden="true" animate.leave="word-leave">
+        @for (letter of item.word; track $index) {
+          <span [style.--i]="$index">{{ letter }}</span>
+        }
+      </p>
+    }
+
+    <div class="stage" aria-hidden="true">
+      <div class="clock" [style.--tx]="tilt().x + 'deg'" [style.--ty]="tilt().y + 'deg'">
+        @for (depth of edge; track depth) {
+          <span class="edge" [style.transform]="'translateZ(' + depth + 'px)'"></span>
+        }
+        <svg class="face" viewBox="-160 -160 320 320">
+          <defs>
+            <radialGradient id="shine" cx="35%" cy="28%" r="80%">
+              <stop offset="0" stop-color="#fff" stop-opacity="0.34" />
+              <stop offset="0.55" stop-color="#fff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle r="158" class="body" />
+          <circle r="158" fill="url(#shine)" />
+          <g class="marks">
+            @for (angle of ticks; track angle) {
+              <line
+                y1="-112"
+                [attr.y2]="angle % 30 === 0 ? -98 : -106"
+                [attr.transform]="'rotate(' + angle + ')'"
+              />
+            }
+          </g>
+          <circle r="132" class="track" />
+          <circle
+            r="132"
+            class="left"
+            transform="rotate(-90)"
+            [attr.stroke-dasharray]="ring"
+            [style.stroke-dashoffset]="ring * (1 - phase().left)"
+          />
+          <text class="digits font-display" text-anchor="middle" dominant-baseline="central">
+            {{ phase().clock }}
+          </text>
+        </svg>
+      </div>
+      <span class="shadow"></span>
+    </div>
+
+    <div class="copy">
+      <h1>Tus proyectos avanzan un Pomodoro a la vez</h1>
+      @for (item of current(); track item.id) {
+        <p class="line">
+          @for (part of item.line.split(' '); track $index) {
+            <span [style.--i]="$index">{{ part }}&nbsp;</span>
+          }
+        </p>
+      }
+      <a [routerLink]="signedIn() ? '/enfoque' : '/registro'" class="main-cta">
+        {{ signedIn() ? 'Abrir FTask' : 'Crear cuenta gratis' }}
+      </a>
+    </div>
+
+    <div class="phases" role="group" aria-label="Momentos de un Pomodoro">
+      @for (item of phases; track item.id; let i = $index) {
+        <button type="button" [attr.aria-pressed]="index() === i" (click)="show(i)">
+          {{ item.tab }}
+        </button>
+      }
+      <button
+        type="button"
+        class="play"
+        [attr.aria-label]="playing() ? 'Pausar la animación' : 'Reproducir la animación'"
+        (click)="playing.set(!playing())"
+      >
+        <ng-icon [name]="playing() ? 'lucidePause' : 'lucidePlay'" />
+      </button>
+    </div>
+  </section>
+
+  @defer (on viewport; prefetch on idle) {
+    <ft-landing-story [signedIn]="signedIn()" />
+  } @placeholder {
+    <div class="story-placeholder"></div>
+  }
+</main>

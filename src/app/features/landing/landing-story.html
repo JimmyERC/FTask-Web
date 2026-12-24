@@ -1,0 +1,104 @@
+<section id="proyectos" class="sheet white">
+  <div class="split">
+    <div class="intro">
+      <h2 class="font-display">Un proyecto es la suma de sus tareas</h2>
+      <p>
+        Estimas cada tarea en Pomodoros y el proyecto se calcula solo. Al terminar una sesión, el
+        avance se apunta donde toca.
+      </p>
+    </div>
+    <div class="board" aria-label="Ejemplo de un proyecto" role="img">
+      <div class="board-head">
+        <strong>API de FTask</strong>
+        <span>7 de 11 Pomodoros</span>
+      </div>
+      @for (task of tasks; track task.name) {
+        <div class="task">
+          <span>{{ task.name }}</span>
+          <span class="dots">
+            @for (dot of dots(task.estimated); track dot) {
+              <i [class.on]="dot < task.done" [style.--i]="dot"></i>
+            }
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="planes" class="sheet purple">
+  <h2 class="font-display wide">Lo de esta semana y lo de este año</h2>
+  <div class="plans">
+    <div class="plan">
+      <h3>Tareas de la semana</h3>
+      <p>El domingo a medianoche, lo hecho sale de la lista y lo pendiente pasa a la siguiente.</p>
+      <ul>
+        @for (item of week; track item.title) {
+          <li [class.done]="item.done">
+            <span class="box">
+              @if (item.done) {
+                <ng-icon name="lucideCheck" />
+              }
+            </span>
+            <span class="grow">{{ item.title }}</span>
+            <small>{{ item.group }}</small>
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="plan gold">
+      <h3>65 cosas que quiero hacer en 2027</h3>
+      <p>Tu lista del año, por secciones. Lo que repites cada año se copia al siguiente.</p>
+      <ul>
+        @for (item of goals; track item.title) {
+          <li [class.done]="item.done">
+            <span class="box">
+              @if (item.done) {
+                <ng-icon name="lucideCheck" />
+              }
+            </span>
+            <span class="grow">{{ item.title }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="hora" class="sheet white">
+  <div class="calc">
+    <h2 class="font-display">¿A qué hora terminas hoy?</h2>
+    <label for="pomodoros">
+      Me {{ pomodoros() === 1 ? 'queda' : 'quedan' }}
+      <strong>{{ plural(pomodoros(), 'Pomodoro', 'Pomodoros') }}</strong>
+    </label>
+    <input
+      id="pomodoros"
+      type="range"
+      min="1"
+      max="12"
+      [value]="pomodoros()"
+      (input)="pomodoros.set($any($event.target).valueAsNumber)"
+    />
+    <div class="line" aria-hidden="true">
+      @for (block of blocks(); track block.index) {
+        <i class="focus" animate.enter="grow-in" [style.flex-grow]="25"></i>
+        @if (block.rest) {
+          <i class="rest" animate.enter="grow-in" [style.flex-grow]="block.rest"></i>
+        }
+      }
+    </div>
+    <output for="pomodoros">
+      <span class="font-display time">{{ finish() }}</span>
+      <span>si empiezas ahora: {{ total() }}, con los descansos incluidos.</span>
+    </output>
+  </div>
+</section>
+
+<section class="sheet closing">
+  <p class="font-display big" aria-hidden="true">25:00</p>
+  <h2>Empieza por una sola tarea</h2>
+  <a [routerLink]="signedIn() ? '/enfoque' : '/registro'">
+    {{ signedIn() ? 'Abrir FTask' : 'Crear cuenta gratis' }}
+  </a>
+</section>
