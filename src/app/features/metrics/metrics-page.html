@@ -1,0 +1,143 @@
+<ft-page-header heading="Métricas" />
+
+<section class="mt-6" aria-label="Resumen del periodo">
+  <ft-filter-tabs label="Periodo" [tabs]="periods" [(value)]="period" />
+
+  @if (metrics.error(); as error) {
+    <ft-load-error class="mt-4" [error]="error" (retry)="metricsSource.reload()" />
+  } @else {
+    <div
+      class="mt-4 grid gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-4"
+      [class.opacity-60]="metrics.hasValue() && metrics.status() === 'loading'"
+    >
+      @for (stat of stats(); track stat.label) {
+        <ft-metric-stat [label]="stat.label" [value]="stat.value" [note]="stat.note ?? ''" />
+      } @empty {
+        @for (card of [1, 2, 3, 4]; track card) {
+          <hlm-skeleton class="h-28 rounded-xl" />
+        }
+      }
+    </div>
+  }
+
+  @if (timeline.error(); as error) {
+    <ft-load-error class="mt-4" [error]="error" (retry)="timelineSource.reload()" />
+  } @else {
+    <ft-chart-card
+      class="mt-4"
+      [heading]="monthly() ? 'Concentración por mes' : 'Concentración por día'"
+      description="Tiempo de enfoque en tus tareas, también el de las sesiones que cortaste."
+      [table]="timelineTable()"
+    >
+      @if (!timeline.hasValue()) {
+        <hlm-skeleton class="h-64" />
+      } @else if (timelineIsEmpty()) {
+        <ft-empty-state
+          heading="Aún no hay sesiones en este periodo"
+          description="Elige una tarea, completa un Pomodoro y aparecerá aquí."
+        >
+          <a hlmBtn routerLink="/enfoque">Empezar un Pomodoro</a>
+        </ft-empty-state>
+      } @else {
+        <ft-timeline-chart
+          class="transition-opacity"
+          [class.opacity-60]="timeline.status() === 'loading'"
+          [timeline]="timeline.value()"
+        />
+      }
+    </ft-chart-card>
+  }
+</section>
+
+<section class="mt-10" aria-labelledby="now-title">
+  <h2 id="now-title" class="text-xl font-semibold">Cómo vas ahora</h2>
+  <p class="text-muted-foreground text-sm">Esto no depende del periodo.</p>
+
+  <div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
+    <ft-chart-card
+      heading="Lo que te falta"
+      [description]="left()?.note ?? ''"
+      [table]="left() ? shareTable('Tiempo', 'Duración', left()!.shares) : undefined"
+    >
+      @if (estimation.error(); as error) {
+        <ft-load-error [error]="error" (retry)="estimation.reload()" />
+      } @else if (!estimation.hasValue()) {
+        <hlm-skeleton class="h-44" />
+      } @else if (left(); as left) {
+        <p class="text-3xl font-semibold tracking-tight">{{ left.total }}</p>
+        <p class="text-muted-foreground mb-5 text-sm">
+          Si empiezas ahora y no paras, terminas el {{ left.finish }}.
+        </p>
+        <ft-share-bar [shares]="left.shares" />
+      } @else {
+        <ft-empty-state heading="No te falta nada" description="No tienes tareas por hacer." />
+      }
+    </ft-chart-card>
+
+    <ft-chart-card
+      heading="Tareas por estado"
+      [description]="taskTotal() ? plural(taskTotal(), 'tarea', 'tareas') + ' en total' : ''"
+      [table]="taskTotal() ? shareTable('Estado', 'Tareas', taskShares()) : undefined"
+    >
+      @if (tasks.error(); as error) {
+        <ft-load-error [error]="error" (retry)="tasks.reload()" />
+      } @else if (tasks.status() === 'loading') {
+        <hlm-skeleton class="h-44" />
+      } @else if (taskTotal()) {
+        <ft-share-bar [shares]="taskShares()" />
+      } @else {
+        <ft-empty-state
+          heading="Aún no tienes tareas"
+          description="Crea la primera en un proyecto."
+        />
+      }
+    </ft-chart-card>
+
+    <ft-chart-card
+      heading="Pomodoros por proyecto"
+      [description]="topProjects().length ? projectsNote() : ''"
+      [table]="projectsTable()"
+    >
+      @if (projects.error(); as error) {
+        <ft-load-error [error]="error" (retry)="projects.reload()" />
+      } @else if (projects.status() === 'loading') {
+        <hlm-skeleton class="h-52" />
+      } @else if (topProjects().length) {
+        <ft-projects-chart [projects]="topProjects()" />
+      } @else {
+        <ft-empty-state
+          heading="Sin proyectos con tareas"
+          description="Crea un proyecto y estima sus tareas para compararlos."
+        >
+          <a hlmBtn variant="outline" routerLink="/proyectos">Ir a proyectos</a>
+        </ft-empty-state>
+      }
+    </ft-chart-card>
+
+    <ft-chart-card heading="Metas del año">
+      @if (years.error(); as error) {
+        <ft-load-error [error]="error" (retry)="years.reload()" />
+      } @else if (!years.hasValue()) {
+        <hlm-skeleton class="h-40" />
+      } @else if (year(); as year) {
+        <div class="flex flex-wrap items-center gap-6">
+          <ft-progress-ring class="w-40" [value]="year.done" [max]="year.total" />
+          <div>
+            <p class="text-lg font-semibold">
+              {{ year.done }} de {{ plural(year.total, 'meta', 'metas') }}
+            </p>
+            <p class="text-muted-foreground text-sm">de tu lista de {{ year.year }}</p>
+            <a hlmBtn variant="outline" class="mt-3" routerLink="/metas">Ver la lista</a>
+          </div>
+        </div>
+      } @else {
+        <ft-empty-state
+          heading="Aún no tienes la lista de este año"
+          description="Escribe lo que quieres hacer y mira cuánto llevas."
+        >
+          <a hlmBtn variant="outline" routerLink="/metas">Crear la lista</a>
+        </ft-empty-state>
+      }
+    </ft-chart-card>
+  </div>
+</section>
