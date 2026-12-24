@@ -1,0 +1,204 @@
+<ft-scene [scene]="prefs.scene()" [rest]="rest()" [running]="timer.status() === 'running'" />
+
+<header class="top">
+  <a routerLink="/" class="brand"><ft-brand /></a>
+  <nav aria-label="Principal">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" [attr.aria-label]="link.label" [title]="link.label">
+        <ng-icon [name]="link.icon" />
+        <span>{{ link.label }}</span>
+      </a>
+    }
+  </nav>
+</header>
+
+<main>
+  <h1 class="sr-only">Enfoque</h1>
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <div class="phases" role="group" aria-label="Tipo de sesión">
+    @for (phase of phases; track phase) {
+      <button
+        type="button"
+        [attr.aria-pressed]="timer.phase() === phase"
+        (click)="timer.choosePhase(phase)"
+      >
+        {{ labels[phase] }}
+      </button>
+    }
+  </div>
+
+  <div class="dial">
+    <svg viewBox="-200 -200 400 400" aria-hidden="true">
+      <circle class="track" r="190" />
+      <circle
+        class="left"
+        r="190"
+        transform="rotate(-90)"
+        [attr.stroke-dasharray]="ring"
+        [style.stroke-dashoffset]="ring * (1 - timer.ratio())"
+      />
+    </svg>
+    <div class="reading">
+      <p
+        class="digits font-display"
+        [class.long]="timer.clock().length > 5"
+        role="timer"
+        [attr.aria-label]="'Quedan ' + timer.clock()"
+      >
+        {{ timer.clock() }}
+      </p>
+      <p
+        class="rounds"
+        role="img"
+        [attr.aria-label]="'Sesión ' + timer.round() + ' de ' + rounds().length"
+      >
+        @for (round of rounds(); track round) {
+          <i
+            [class.on]="round < timer.round()"
+            [class.now]="round === timer.round() && !rest()"
+          ></i>
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="task">
+    @if (timer.task(); as task) {
+      <button type="button" class="task-button" (click)="togglePanel('tasks')">
+        <strong>{{ task.name }}</strong>
+        <span>{{ taskLine() }}</span>
+      </button>
+    } @else {
+      <button type="button" class="task-button warning" (click)="togglePanel('tasks')">
+        <strong>Sin tarea: esta sesión no se guardará</strong>
+        <span>Elige una para que cuente en tus métricas</span>
+      </button>
+    }
+    @if (recorder.pending(); as pending) {
+      <p class="offline">
+        {{ pending === 1 ? 'Una sesión espera' : pending + ' sesiones esperan' }} conexión para
+        guardarse.
+        <button type="button" (click)="recorder.flush()">Reintentar</button>
+      </p>
+    }
+  </div>
+</main>
+
+<section class="bar" aria-label="Controles">
+  <button
+    type="button"
+    class="icon"
+    aria-label="Tareas"
+    title="Tareas"
+    [attr.aria-expanded]="panel() === 'tasks'"
+    (click)="togglePanel('tasks')"
+  >
+    <ng-icon name="lucideListTodo" />
+  </button>
+  <button
+    type="button"
+    class="icon"
+    aria-label="Volver a empezar"
+    title="Volver a empezar"
+    [disabled]="timer.status() === 'idle'"
+    (click)="timer.reset()"
+  >
+    <ng-icon name="lucideRotateCcw" />
+  </button>
+  <button type="button" class="start" (click)="timer.toggle()">
+    <ng-icon [name]="timer.status() === 'running' ? 'lucidePause' : 'lucidePlay'" />
+    {{ startLabel() }}
+  </button>
+  <button
+    type="button"
+    class="icon"
+    aria-label="Saltar a la siguiente"
+    title="Saltar a la siguiente"
+    (click)="timer.skip()"
+  >
+    <ng-icon name="lucideSkipForward" />
+  </button>
+  <button
+    type="button"
+    class="icon"
+    aria-label="Escena y avisos"
+    title="Escena y avisos"
+    [attr.aria-expanded]="panel() === 'scenes'"
+    (click)="togglePanel('scenes')"
+  >
+    <ng-icon name="lucideImage" />
+  </button>
+</section>
+
+@if (panel(); as open) {
+  <section
+    #panelElement
+    class="panel bg-popover text-popover-foreground"
+    tabindex="-1"
+    [attr.aria-label]="open === 'tasks' ? 'Tareas' : 'Escena y avisos'"
+    animate.enter="panel-in"
+    animate.leave="panel-out"
+  >
+    <header>
+      <h2>{{ open === 'tasks' ? '¿En qué te enfocas?' : 'Escena y avisos' }}</h2>
+      <button type="button" class="icon" aria-label="Cerrar" (click)="panel.set(null)">
+        <ng-icon name="lucideX" />
+      </button>
+    </header>
+
+    @if (open === 'tasks') {
+      <ft-task-picker
+        [tasks]="tasks"
+        [projects]="projects.hasValue() ? projects.value() : []"
+        [selectedId]="timer.task()?.id"
+        (chosen)="timer.chooseTask($event)"
+      />
+    } @else {
+      <div class="scenes" role="group" aria-label="Escena">
+        @for (scene of scenes; track scene.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="prefs.scene() === scene.id"
+            (click)="prefs.set({ scene: scene.id })"
+          >
+            <span class="thumb"><ft-scene [scene]="scene.id" [rest]="rest()" /></span>
+            {{ scene.label }}
+          </button>
+        }
+      </div>
+      <div class="switches">
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="alertsOn()"
+          (click)="toggleNotifications()"
+        >
+          <ng-icon [name]="alertsOn() ? 'lucideBell' : 'lucideBellOff'" />
+          <span>Avisos de escritorio</span>
+          <span class="state">{{ alertsOn() ? 'Activados' : 'Desactivados' }}</span>
+        </button>
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="prefs.sound()"
+          (click)="toggleSound()"
+        >
+          <ng-icon [name]="prefs.sound() ? 'lucideVolume2' : 'lucideVolumeX'" />
+          <span>Sonido al terminar</span>
+          <span class="state">{{ prefs.sound() ? 'Activado' : 'Desactivado' }}</span>
+        </button>
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="fullscreen()"
+          (click)="toggleFullscreen()"
+        >
+          <ng-icon [name]="fullscreen() ? 'lucideMinimize' : 'lucideMaximize'" />
+          <span>Pantalla completa</span>
+          <span class="state">{{ fullscreen() ? 'Activada' : 'Desactivada' }}</span>
+        </button>
+      </div>
+    }
+  </section>
+}

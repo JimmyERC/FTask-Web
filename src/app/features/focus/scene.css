@@ -1,0 +1,102 @@
+:host {
+  /* White text stays above 4.5:1 on all but the gold (t1), where the page puts a dark backing. */
+  --sky: #5b21b6;
+  --t1: #f8cf37;
+  --t2: #4a1a97;
+  --t3: #371175;
+  --t4: #240e4e;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sky);
+  transition: background-color 1400ms ease;
+}
+:host([data-rest='true']) {
+  --sky: #110a1e;
+  --t1: #f8cf37;
+  --t2: #35166b;
+  --t3: #1f0d40;
+  --t4: #090511;
+}
+svg {
+  width: 100%;
+  height: 100%;
+}
+.c1,
+.c2,
+.c3,
+.c4 {
+  transition: fill 1400ms ease;
+}
+.c1 {
+  fill: var(--t1);
+}
+.c2 {
+  fill: var(--t2);
+}
+.c3 {
+  fill: var(--t3);
+}
+.c4 {
+  fill: var(--t4);
+}
+.path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  opacity: 0.22;
+}
+.sun {
+  transition:
+    fill 1400ms ease,
+    transform 2600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:host([data-rest='true']) .sun {
+  transform: translate(-620px, -120px) scale(0.6);
+  transform-origin: 1130px 330px;
+}
+.drift {
+  animation: drift 24s ease-in-out infinite alternate;
+}
+.slow {
+  animation-duration: 38s;
+}
+.back {
+  animation-direction: alternate-reverse;
+}
+.flow {
+  animation: flow linear infinite;
+}
+.spin {
+  animation: spin linear infinite;
+}
+:host(.still) .drift,
+:host(.still) .flow,
+:host(.still) .spin {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-90px);
+  }
+  to {
+    transform: translateX(90px);
+  }
+}
+@keyframes flow {
+  to {
+    transform: translateX(400px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .flow,
+  .spin {
+    animation: none;
+  }
+}
