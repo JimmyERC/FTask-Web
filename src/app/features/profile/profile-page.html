@@ -1,0 +1,110 @@
+<ft-page-header heading="Perfil" />
+
+@if (store.resource.error(); as error) {
+  <ft-load-error class="mt-6" [error]="error" (retry)="store.resource.reload()" />
+} @else if (store.user(); as user) {
+  <div class="mt-6 grid items-start gap-4 lg:grid-cols-2">
+    <section class="bg-card shadow-card rounded-xl p-6" aria-labelledby="data-title">
+      <h2 id="data-title" class="text-lg font-semibold">Tus datos</h2>
+      <div class="mt-5 flex flex-wrap items-center gap-5">
+        <ft-user-avatar class="size-20 text-3xl" [user]="user" />
+        <div class="flex min-w-0 flex-1 basis-52 flex-wrap gap-2">
+          <input
+            #file
+            type="file"
+            class="sr-only"
+            tabindex="-1"
+            aria-hidden="true"
+            [accept]="imageTypes"
+            (change)="upload(file)"
+          />
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            [disabled]="uploading()"
+            (click)="file.click()"
+          >
+            {{ uploading() ? 'Subiendo…' : user.profilePictureUrl ? 'Cambiar foto' : 'Subir foto' }}
+          </button>
+          @if (user.profilePictureUrl) {
+            <button hlmBtn type="button" variant="ghost" (click)="removePicture()">Quitar</button>
+          }
+          <p class="text-muted-foreground w-full text-sm">JPG, PNG o WebP de hasta 2 MB.</p>
+        </div>
+      </div>
+      <form [formRoot]="profileForm" class="mt-6 grid gap-5">
+        <ft-field label="Nombre" [of]="profileForm.username">
+          <input hlmInput type="text" autocomplete="nickname" [formField]="profileForm.username" />
+        </ft-field>
+        <ft-field
+          label="Zona horaria"
+          hint="Decide cuándo empieza tu día, tu semana y tu año."
+          [of]="profileForm.timezone"
+        >
+          <select ftSelect [formField]="profileForm.timezone">
+            @for (timezone of timezones(); track timezone) {
+              <option [value]="timezone">{{ timezone.replaceAll('_', ' ') }}</option>
+            }
+          </select>
+        </ft-field>
+        <p class="text-sm">
+          <span class="block font-medium">Correo</span>
+          <span class="text-muted-foreground break-all">{{ user.email }}</span>
+        </p>
+        <ft-form-error [of]="profileForm" />
+        <button
+          hlmBtn
+          type="submit"
+          size="lg"
+          class="w-fit"
+          [disabled]="profileForm().submitting() || !changed()"
+        >
+          {{ profileForm().submitting() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="bg-card shadow-card rounded-xl p-6" aria-labelledby="password-title">
+      <h2 id="password-title" class="text-lg font-semibold">Contraseña</h2>
+      <p class="text-muted-foreground mt-1 text-sm">
+        Al cambiarla se cierran todas tus sesiones, también esta.
+      </p>
+      <form method="post" [formRoot]="passwordForm" class="mt-5 grid gap-5">
+        <ft-field label="Contraseña actual" [of]="passwordForm.currentPassword">
+          <input
+            hlmInput
+            type="password"
+            autocomplete="current-password"
+            [formField]="passwordForm.currentPassword"
+          />
+        </ft-field>
+        <ft-field
+          label="Contraseña nueva"
+          hint="8 caracteres o más."
+          [of]="passwordForm.newPassword"
+        >
+          <input
+            hlmInput
+            type="password"
+            autocomplete="new-password"
+            [formField]="passwordForm.newPassword"
+          />
+        </ft-field>
+        <ft-form-error [of]="passwordForm" />
+        <button
+          hlmBtn
+          type="submit"
+          variant="outline"
+          size="lg"
+          class="w-fit"
+          [disabled]="passwordForm().submitting()"
+        >
+          {{ passwordForm().submitting() ? 'Cambiando…' : 'Cambiar contraseña' }}
+        </button>
+      </form>
+    </section>
+  </div>
+} @else {
+  <hlm-skeleton class="mt-6 h-96 rounded-xl" />
+}
