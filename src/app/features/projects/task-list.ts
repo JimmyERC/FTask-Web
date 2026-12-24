@@ -9,6 +9,7 @@ import {
   lucideArrowUp,
   lucideEllipsis,
   lucideGripVertical,
+  lucideLayers,
   lucidePencil,
   lucidePlay,
   lucidePlus,
@@ -32,6 +33,7 @@ import { ProjectsApi } from './projects-api';
 import type { Task } from './projects.types';
 import { TaskDialog, type TaskDialogContext } from './task-dialog';
 import { isOpen, moveTask, openFirst } from './task-order';
+import { TemplatesDialog, type TemplatesDialogContext } from './templates-dialog';
 
 const NEW_TASK = { name: '', estimatedPomodoros: 1 };
 
@@ -61,6 +63,7 @@ const NEW_TASK = { name: '', estimatedPomodoros: 1 };
       lucideArrowUp,
       lucideEllipsis,
       lucideGripVertical,
+      lucideLayers,
       lucidePencil,
       lucidePlay,
       lucidePlus,
@@ -154,6 +157,14 @@ export class TaskList {
       done ? this.api.reopen('task', task.id) : this.api.complete('task', task.id),
     );
     this.reload();
+  }
+
+  protected async openTemplates(): Promise<void> {
+    const added = await this.dialogs.open<boolean, TemplatesDialogContext>(TemplatesDialog, {
+      projectId: this.projectId(),
+      tasks: this.sorted(),
+    });
+    if (added) this.reload();
   }
 
   protected async edit(task: Task): Promise<void> {
