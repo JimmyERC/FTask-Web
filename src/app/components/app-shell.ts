@@ -6,6 +6,7 @@ import {
   lucideChartColumn,
   lucideChevronsUpDown,
   lucideFolderKanban,
+  lucideListChecks,
   lucideLogOut,
   lucideSettings2,
   lucideTarget,
@@ -42,6 +43,7 @@ import { UserAvatar } from './user-avatar';
       lucideChartColumn,
       lucideChevronsUpDown,
       lucideFolderKanban,
+      lucideListChecks,
       lucideLogOut,
       lucideSettings2,
       lucideTarget,
@@ -61,6 +63,7 @@ export class AppShell {
       links: [
         { path: '/enfoque', label: 'Enfoque', icon: 'lucideTimer' },
         { path: '/proyectos', label: 'Proyectos', icon: 'lucideFolderKanban' },
+        { path: '/tareas', label: 'Tareas sueltas', icon: 'lucideListChecks' },
       ],
     },
     {

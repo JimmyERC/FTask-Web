@@ -370,6 +370,7 @@ main {
     gap: 0;
   }
   .top nav a {
+    min-width: 2.5rem;
     padding-inline: 0.5rem;
   }
 }

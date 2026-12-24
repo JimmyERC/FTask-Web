@@ -1,7 +1,7 @@
 <ft-scene [scene]="prefs.scene()" [rest]="rest()" [running]="timer.status() === 'running'" />
 
 <header class="top">
-  <a routerLink="/" class="brand"><ft-brand /></a>
+  <a routerLink="/" class="brand"><ft-brand class="max-[480px]:[&>span:last-child]:sr-only" /></a>
   <nav aria-label="Principal">
     @for (link of links; track link.path) {
       <a [routerLink]="link.path" [attr.aria-label]="link.label" [title]="link.label">
