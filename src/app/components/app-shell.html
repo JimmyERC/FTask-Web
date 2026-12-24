@@ -1,0 +1,95 @@
+<a
+  href="#contenido"
+  class="bg-card text-foreground sr-only z-50 rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  (click.prevent)="content.focus()"
+>
+  Ir al contenido
+</a>
+
+<div hlmSidebarWrapper>
+  <hlm-sidebar
+    variant="floating"
+    sidebarContainerClass="p-3"
+    srOnlySheetTitle="Menú"
+    srOnlySheetDescription="Secciones de FTask"
+  >
+    <header hlmSidebarHeader class="px-3 pt-4 pb-2">
+      <a routerLink="/enfoque" class="w-fit rounded-md"><ft-brand /></a>
+    </header>
+
+    <nav hlmSidebarContent aria-label="Principal">
+      @for (group of groups; track group.label) {
+        <div hlmSidebarGroup>
+          <div hlmSidebarGroupLabel>{{ group.label }}</div>
+          <ul hlmSidebarMenu>
+            @for (link of group.links; track link.path) {
+              <li hlmSidebarMenuItem>
+                <a
+                  hlmSidebarMenuButton
+                  [routerLink]="link.path"
+                  routerLinkActive
+                  ariaCurrentWhenActive="page"
+                  #active="routerLinkActive"
+                  [isActive]="active.isActive"
+                  class="data-active:[&_ng-icon]:text-primary-ink h-9 rounded-full px-3"
+                >
+                  <ng-icon [name]="link.icon" />
+                  <span>{{ link.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+
+    <div hlmSidebarFooter>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <button
+            hlmSidebarMenuButton
+            type="button"
+            size="lg"
+            side="top"
+            align="start"
+            [closeMobileSidebarOnClick]="false"
+            [hlmDropdownMenuTrigger]="userMenu"
+          >
+            <ft-user-avatar class="size-8 text-sm" [user]="user()" />
+            <span class="grid min-w-0 flex-1 text-left leading-tight">
+              <span class="truncate font-medium">{{ user()?.username ?? 'Mi cuenta' }}</span>
+              <span class="text-muted-foreground truncate text-xs">{{ user()?.email }}</span>
+            </span>
+            <ng-icon name="lucideChevronsUpDown" />
+          </button>
+        </li>
+      </ul>
+    </div>
+  </hlm-sidebar>
+
+  <main hlmSidebarInset class="min-w-0 bg-transparent" id="contenido" tabindex="-1" #content>
+    <header class="flex h-14 shrink-0 items-center gap-2 px-4 sm:px-6">
+      <button hlmSidebarTrigger type="button" srOnlyText="Mostrar u ocultar el menú"></button>
+      <ft-timer-pill class="ml-auto" />
+      <ft-theme-toggle />
+    </header>
+    <div
+      class="mx-auto w-full max-w-[1400px] flex-1 has-[ft-settings-page]:max-w-none px-4 pt-2 pb-12 sm:px-6"
+    >
+      <router-outlet />
+    </div>
+  </main>
+</div>
+
+<ng-template #userMenu>
+  <div hlmDropdownMenu class="w-56">
+    <a hlmDropdownMenuItem routerLink="/perfil"><ng-icon name="lucideUserRound" /> Perfil</a>
+    <a hlmDropdownMenuItem routerLink="/ajustes">
+      <ng-icon name="lucideSettings2" /> Ajustes de Pomodoro
+    </a>
+    <hlm-dropdown-menu-separator />
+    <button hlmDropdownMenuItem type="button" (triggered)="session.end()">
+      <ng-icon name="lucideLogOut" /> Cerrar sesión
+    </button>
+  </div>
+</ng-template>
