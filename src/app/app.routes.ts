@@ -57,6 +57,12 @@ export const routes: Routes = [
         loadComponent: () => import('@features/projects/project-page').then((m) => m.ProjectPage),
       },
       {
+        path: 'tareas',
+        title: 'Tareas sueltas',
+        loadComponent: () =>
+          import('@features/projects/loose-tasks-page').then((m) => m.LooseTasksPage),
+      },
+      {
         path: 'semana',
         title: 'Semana',
         loadComponent: () => import('@features/week/week-page').then((m) => m.WeekPage),

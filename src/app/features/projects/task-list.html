@@ -1,0 +1,144 @@
+<form [formRoot]="form" class="flex flex-wrap items-start gap-2">
+  <input
+    hlmInput
+    type="text"
+    autocomplete="off"
+    class="min-w-52 flex-1"
+    placeholder="Añade una tarea"
+    aria-label="Nombre de la tarea"
+    aria-describedby="new-task-error"
+    [formField]="form.name"
+    (focusout)="leaveName()"
+  />
+  <label class="flex items-center gap-2 text-sm">
+    <input
+      hlmInput
+      type="number"
+      inputmode="numeric"
+      class="w-18"
+      aria-label="Pomodoros estimados"
+      aria-describedby="new-task-error"
+      [formField]="form.estimatedPomodoros"
+    />
+    {{ form.estimatedPomodoros().value() === 1 ? 'Pomodoro' : 'Pomodoros' }}
+  </label>
+  <button hlmBtn type="submit" [disabled]="form().submitting()">
+    <ng-icon name="lucidePlus" /> Añadir
+  </button>
+  <p id="new-task-error" class="text-destructive w-full text-sm empty:hidden" aria-live="polite">
+    {{ formMessage() }}
+  </p>
+  <ft-form-error class="w-full empty:hidden" [of]="form" />
+</form>
+<ng-content />
+
+@if (tasks().error(); as error) {
+  <ft-load-error class="mt-4" [error]="error" (retry)="tasks().reload()" />
+} @else if (tasks().status() === 'loading') {
+  <hlm-skeleton class="mt-4 h-40" />
+} @else {
+  <ul cdkDropList class="mt-4" (cdkDropListDropped)="drop($event)">
+    @for (task of sorted(); track task.id; let i = $index) {
+      <li
+        class="border-border flex items-center gap-3 border-t py-3"
+        cdkDrag
+        [cdkDragData]="task"
+        [cdkDragDisabled]="!isOpen(task)"
+        animate.enter="row-enter"
+        animate.leave="row-leave"
+      >
+        <span
+          cdkDragHandle
+          class="text-muted-foreground cursor-grab touch-none max-sm:hidden"
+          [class.invisible]="!isOpen(task)"
+          aria-hidden="true"
+        >
+          <ng-icon name="lucideGripVertical" />
+        </span>
+        <hlm-checkbox
+          [checked]="!isOpen(task)"
+          [aria-label]="'Completar ' + task.name"
+          (checkedChange)="toggle(task)"
+        />
+        <div class="min-w-0 flex-1">
+          <p
+            class="break-words"
+            [class]="!isOpen(task) ? 'text-muted-foreground line-through' : 'font-medium'"
+          >
+            {{ task.name }}
+          </p>
+          @if (task.description) {
+            <p class="text-muted-foreground line-clamp-2 text-sm break-words">
+              {{ task.description }}
+            </p>
+          }
+          <p class="text-muted-foreground tabular text-sm sm:hidden">
+            {{ task.completedPomodoros }} de
+            {{ plural(task.estimatedPomodoros, 'Pomodoro', 'Pomodoros') }}
+          </p>
+        </div>
+        <ft-pomodoro-count
+          class="w-40 shrink-0 max-sm:hidden"
+          [completed]="task.completedPomodoros"
+          [estimated]="task.estimatedPomodoros"
+        />
+        <button
+          hlmBtn
+          type="button"
+          variant="secondary"
+          [attr.aria-label]="'Enfocar: ' + task.name"
+          (click)="focusOn(task)"
+        >
+          <ng-icon name="lucidePlay" /> <span class="max-md:hidden">Enfocar</span>
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon"
+          align="end"
+          [attr.aria-label]="'Más acciones de ' + task.name"
+          [hlmDropdownMenuTrigger]="taskMenu"
+        >
+          <ng-icon name="lucideEllipsis" />
+        </button>
+        <ng-template #taskMenu>
+          <div hlmDropdownMenu class="w-44">
+            <button hlmDropdownMenuItem type="button" (triggered)="edit(task)">
+              <ng-icon name="lucidePencil" /> Editar
+            </button>
+            @if (isOpen(task)) {
+              <button
+                hlmDropdownMenuItem
+                type="button"
+                [disabled]="i === 0"
+                (triggered)="move(task, i - 1)"
+              >
+                <ng-icon name="lucideArrowUp" /> Subir
+              </button>
+              <button
+                hlmDropdownMenuItem
+                type="button"
+                [disabled]="i === openCount() - 1"
+                (triggered)="move(task, i + 1)"
+              >
+                <ng-icon name="lucideArrowDown" /> Bajar
+              </button>
+            }
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              variant="destructive"
+              (triggered)="remove(task)"
+            >
+              <ng-icon name="lucideTrash2" /> Eliminar
+            </button>
+          </div>
+        </ng-template>
+      </li>
+    }
+  </ul>
+  @if (!sorted().length) {
+    <ft-empty-state [heading]="emptyHeading()" [description]="emptyDescription()" />
+  }
+}

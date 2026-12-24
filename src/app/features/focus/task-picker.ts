@@ -28,9 +28,9 @@ import type { FocusTask } from './focus.types';
     } @else if (!open().length) {
       <ft-empty-state
         heading="No tienes tareas pendientes"
-        description="Crea una en un proyecto y aparecerá aquí."
+        description="Crea una suelta, o dentro de un proyecto, y aparecerá aquí."
       >
-        <a hlmBtn routerLink="/proyectos">Ir a proyectos</a>
+        <a hlmBtn routerLink="/tareas">Crear una tarea</a>
       </ft-empty-state>
     } @else {
       @if (open().length > 6) {
@@ -100,13 +100,18 @@ export class TaskPicker {
   );
   protected readonly groups = computed(() => {
     const names = new Map(this.projects().map((project) => [project.id, project.name]));
+    const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'Proyecto') : 'Sin proyecto');
     const query = this.query().trim().toLowerCase();
     const matching = this.open().filter((task) =>
-      `${task.name} ${names.get(task.projectId) ?? ''}`.toLowerCase().includes(query),
+      `${task.name} ${nameOf(task.projectId)}`.toLowerCase().includes(query),
     );
     return Array.from(
       Map.groupBy(matching, (task) => task.projectId),
-      ([id, tasks]) => ({ id, name: names.get(id) ?? 'Proyecto', tasks }),
+      ([id, tasks]) => ({
+        id,
+        name: nameOf(id),
+        tasks: tasks.toSorted((a, b) => a.position - b.position),
+      }),
     );
   });
 }

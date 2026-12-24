@@ -16,7 +16,10 @@ interface Work {
 export type Project = Work;
 
 export interface Task extends Work {
-  projectId: string;
+  /** Null when it does not belong to any project. */
+  projectId: string | null;
+  /** Order inside its project, or among the tasks without one. */
+  position: number;
 }
 
 export interface ProjectInput {

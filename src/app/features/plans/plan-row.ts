@@ -162,7 +162,7 @@ export class PlanRow {
   protected openLinked(): Promise<boolean> {
     return attempt(async () => {
       const projectId = await this.conversions.projectOf(this.item());
-      await this.router.navigate(['/proyectos', projectId]);
+      await this.router.navigate(projectId ? ['/proyectos', projectId] : ['/tareas']);
     });
   }
 }

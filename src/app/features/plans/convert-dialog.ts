@@ -63,9 +63,9 @@ type Target = 'task' | 'project';
 
     <form [formRoot]="form" class="mt-5 grid gap-5">
       @if (target() === 'task') {
-        <ft-field label="Proyecto" [of]="form.projectId" [hint]="projectHint()">
+        <ft-field label="Proyecto" [of]="form.projectId">
           <select ftSelect [formField]="form.projectId">
-            <option value="">Elige un proyecto</option>
+            <option value="">Sin proyecto</option>
             @for (project of projects.hasValue() ? projects.value() : []; track project.id) {
               <option [value]="project.id">
                 {{ project.name }}{{ project.status === 'COMPLETED' ? ' (se reabrirá)' : '' }}
@@ -151,13 +151,6 @@ export class ConvertDialog {
     { value: 'project' as const, label: 'Un proyecto' },
   ];
   protected readonly target = signal<Target>('task');
-  protected readonly projectHint = computed(() =>
-    this.projects.hasValue() &&
-    this.projects.status() === 'resolved' &&
-    !this.projects.value().length
-      ? 'Aún no tienes proyectos. Conviértelo en uno.'
-      : '',
-  );
 
   protected readonly model = signal({
     projectId: '',
@@ -173,7 +166,6 @@ export class ConvertDialog {
         path,
         () => this.target() === 'task',
         (task) => {
-          required(task.projectId, { message: 'Elige en qué proyecto va.' });
           required(task.estimatedPomodoros, { message: 'Estima entre 1 y 100 Pomodoros.' });
           min(task.estimatedPomodoros, 1, { message: 'El mínimo es 1.' });
           max(task.estimatedPomodoros, 100, { message: 'El máximo es 100.' });
@@ -230,7 +222,10 @@ export class ConvertDialog {
     const { projectId, estimatedPomodoros, name, tasks } = this.model();
     const { kind, item } = this.context;
     if (this.target() === 'task') {
-      await this.api.toTask(kind, item.id, { projectId, estimatedPomodoros });
+      await this.api.toTask(kind, item.id, {
+        projectId: projectId || null,
+        estimatedPomodoros,
+      });
     } else {
       await this.api.toProject(kind, item.id, { name, tasks });
     }
