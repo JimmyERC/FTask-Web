@@ -93,6 +93,16 @@ describe('FocusTimer', () => {
     expect(Date.parse(endedAt) - Date.parse(startedAt)).toBe(10 * MINUTE);
   });
 
+  it('takes the new name of its task without stopping', async () => {
+    timer.chooseTask(TASK);
+    timer.start();
+    await pass(MINUTE);
+    timer.refreshTask({ ...TASK, name: 'Corregir', estimatedPomodoros: 2 });
+    timer.refreshTask({ ...TASK, id: 'other', name: 'Otra' });
+    expect(timer.task()).toEqual({ ...TASK, name: 'Corregir', estimatedPomodoros: 2 });
+    expect(timer.status()).toBe('running');
+  });
+
   it('ignores a session cut before its first minute', async () => {
     timer.chooseTask(TASK);
     timer.start();

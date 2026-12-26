@@ -163,6 +163,13 @@ export class FocusTimer {
     this.patch(() => ({ task: task && pickTask(task) }));
   }
 
+  /** The API's version of the task: another page or another device may have changed it. */
+  refreshTask(updated: Pick<FocusTask, 'id'> & Partial<FocusTask>): void {
+    this.patch(({ task }) =>
+      task?.id === updated.id ? { task: pickTask({ ...task, ...updated }) } : {},
+    );
+  }
+
   private tick(): void {
     this.now.set(Date.now());
     const { status, endsAt, id } = this.state();
@@ -228,22 +235,6 @@ export class FocusTimer {
 
   private goTo(phase: Phase): void {
     this.patch(() => ({ id: crypto.randomUUID(), phase, status: 'idle', duration: 0, left: 0 }));
-  }
-
-  private refreshTask(
-    updated: Pick<FocusTask, 'id' | 'estimatedPomodoros' | 'completedPomodoros'>,
-  ): void {
-    this.patch(({ task }) =>
-      task?.id === updated.id
-        ? {
-            task: {
-              ...task,
-              estimatedPomodoros: updated.estimatedPomodoros,
-              completedPomodoros: updated.completedPomodoros,
-            },
-          }
-        : {},
-    );
   }
 
   private lengthOf(phase: Phase): number {
