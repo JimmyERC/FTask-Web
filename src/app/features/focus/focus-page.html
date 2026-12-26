@@ -65,10 +65,28 @@
 
   <div class="task">
     @if (timer.task(); as task) {
-      <button type="button" class="task-button" (click)="togglePanel('tasks')">
-        <strong>{{ task.name }}</strong>
-        <span>{{ taskLine() }}</span>
-      </button>
+      <div class="task-card" [class.done]="taskDone()">
+        <button
+          type="button"
+          role="checkbox"
+          class="check"
+          title="Completar tarea"
+          [attr.aria-label]="'Completar ' + task.name"
+          [attr.aria-checked]="taskDone()"
+          [disabled]="!current()"
+          (click)="toggleCurrent()"
+        >
+          <i>
+            @if (taskDone()) {
+              <ng-icon name="lucideCheck" class="pop" />
+            }
+          </i>
+        </button>
+        <button type="button" class="task-button" (click)="togglePanel('tasks')">
+          <strong>{{ task.name }}</strong>
+          <span>{{ taskLine() }}</span>
+        </button>
+      </div>
     } @else {
       <button type="button" class="task-button warning" (click)="togglePanel('tasks')">
         <strong>Sin tarea: esta sesión no se guardará</strong>
@@ -153,51 +171,54 @@
         [projects]="projects.hasValue() ? projects.value() : []"
         [selectedId]="timer.task()?.id"
         (chosen)="timer.chooseTask($event)"
+        (toggled)="toggleTask($event)"
       />
     } @else {
-      <div class="scenes" role="group" aria-label="Escena">
-        @for (scene of scenes; track scene.id) {
+      <div class="options thin-scrollbar">
+        <div class="scenes" role="group" aria-label="Escena">
+          @for (scene of scenes; track scene.id) {
+            <button
+              type="button"
+              [attr.aria-pressed]="prefs.scene() === scene.id"
+              (click)="prefs.set({ scene: scene.id })"
+            >
+              <span class="thumb"><ft-scene [scene]="scene.id" [rest]="rest()" /></span>
+              {{ scene.label }}
+            </button>
+          }
+        </div>
+        <div class="switches">
           <button
             type="button"
-            [attr.aria-pressed]="prefs.scene() === scene.id"
-            (click)="prefs.set({ scene: scene.id })"
+            role="switch"
+            [attr.aria-checked]="alertsOn()"
+            (click)="toggleNotifications()"
           >
-            <span class="thumb"><ft-scene [scene]="scene.id" [rest]="rest()" /></span>
-            {{ scene.label }}
+            <ng-icon [name]="alertsOn() ? 'lucideBell' : 'lucideBellOff'" />
+            <span>Avisos de escritorio</span>
+            <span class="state">{{ alertsOn() ? 'Activados' : 'Desactivados' }}</span>
           </button>
-        }
-      </div>
-      <div class="switches">
-        <button
-          type="button"
-          role="switch"
-          [attr.aria-checked]="alertsOn()"
-          (click)="toggleNotifications()"
-        >
-          <ng-icon [name]="alertsOn() ? 'lucideBell' : 'lucideBellOff'" />
-          <span>Avisos de escritorio</span>
-          <span class="state">{{ alertsOn() ? 'Activados' : 'Desactivados' }}</span>
-        </button>
-        <button
-          type="button"
-          role="switch"
-          [attr.aria-checked]="prefs.sound()"
-          (click)="toggleSound()"
-        >
-          <ng-icon [name]="prefs.sound() ? 'lucideVolume2' : 'lucideVolumeX'" />
-          <span>Sonido al terminar</span>
-          <span class="state">{{ prefs.sound() ? 'Activado' : 'Desactivado' }}</span>
-        </button>
-        <button
-          type="button"
-          role="switch"
-          [attr.aria-checked]="fullscreen()"
-          (click)="toggleFullscreen()"
-        >
-          <ng-icon [name]="fullscreen() ? 'lucideMinimize' : 'lucideMaximize'" />
-          <span>Pantalla completa</span>
-          <span class="state">{{ fullscreen() ? 'Activada' : 'Desactivada' }}</span>
-        </button>
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="prefs.sound()"
+            (click)="toggleSound()"
+          >
+            <ng-icon [name]="prefs.sound() ? 'lucideVolume2' : 'lucideVolumeX'" />
+            <span>Sonido al terminar</span>
+            <span class="state">{{ prefs.sound() ? 'Activado' : 'Desactivado' }}</span>
+          </button>
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="fullscreen()"
+            (click)="toggleFullscreen()"
+          >
+            <ng-icon [name]="fullscreen() ? 'lucideMinimize' : 'lucideMaximize'" />
+            <span>Pantalla completa</span>
+            <span class="state">{{ fullscreen() ? 'Activada' : 'Desactivada' }}</span>
+          </button>
+        </div>
       </div>
     }
   </section>

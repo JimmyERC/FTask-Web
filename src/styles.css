@@ -148,6 +148,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Slim and in the colours of the theme, for the panels that scroll inside. */
+@utility thin-scrollbar {
+  --thumb: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+  &::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--thumb);
+  }
+  /* Where both exist, the standard one brings the arrows of the system back. */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+}
+
 /* The sidebar is purple in both themes, so it takes the light inks. */
 [data-sidebar='sidebar'] {
   --muted-foreground: #eadffb;
