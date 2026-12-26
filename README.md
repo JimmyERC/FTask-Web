@@ -6,16 +6,16 @@ La idea nace de [pomodorotimer.online](https://pomodorotimer.online/): un cronó
 
 ## Qué se puede hacer
 
-| Sección              | Qué ofrece                                                                                                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Enfoque**          | Cronómetro a pantalla completa con escenas animadas, sonido y avisos de escritorio. Cada Pomodoro suma en su tarea. Sin tarea también funciona, pero avisa de que esa sesión no se guarda. |
-| **Proyectos**        | Proyectos con tareas estimadas en Pomodoros, que se ordenan arrastrando. La estimación del proyecto es la suma de sus tareas, e indica la hora de fin contando los descansos.              |
-| **Tareas sueltas**   | Tareas con Pomodoros que no necesitan un proyecto.                                                                                                                                         |
-| **Plantillas**       | Tareas que se repiten, guardadas para añadirlas de una vez a un proyecto o como tareas sueltas.                                                                                            |
-| **Semana**           | Tareas esenciales, generales y no esenciales que se ordenan arrastrando. El domingo a medianoche lo hecho sale de la lista y lo pendiente sigue.                                           |
-| **Metas del año**    | «65 cosas que quiero hacer en 2027», por secciones. Lo que se repite cada año se copia solo, y los años terminados quedan de solo lectura.                                                 |
-| **Métricas**         | Tiempo de enfoque por día o mes, Pomodoros por proyecto, tareas por estado, metas del año y el tiempo que falta.                                                                           |
-| **Perfil y ajustes** | Foto, nombre, zona horaria, contraseña y duración de cada fase.                                                                                                                            |
+| Sección              | Qué ofrece                                                                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Enfoque**          | Cronómetro a pantalla completa con escenas animadas, sonido y avisos de escritorio. Cada Pomodoro suma en su tarea. Las tareas se eligen, ordenan y completan sin salir de la página. Sin tarea también funciona, pero avisa de que esa sesión no se guarda. |
+| **Proyectos**        | Proyectos con tareas estimadas en Pomodoros, que se ordenan arrastrando. La estimación del proyecto es la suma de sus tareas, e indica la hora de fin contando los descansos.                                                                                |
+| **Tareas sueltas**   | Tareas con Pomodoros que no necesitan un proyecto.                                                                                                                                                                                                           |
+| **Plantillas**       | Tareas que se repiten, guardadas para añadirlas de una vez a un proyecto o como tareas sueltas.                                                                                                                                                              |
+| **Semana**           | Tareas esenciales, generales y no esenciales que se ordenan arrastrando. El domingo a medianoche lo hecho sale de la lista y lo pendiente sigue.                                                                                                             |
+| **Metas del año**    | «65 cosas que quiero hacer en 2027», por secciones. Lo que se repite cada año se copia solo, y los años terminados quedan de solo lectura.                                                                                                                   |
+| **Métricas**         | Tiempo de enfoque por día o mes, Pomodoros por proyecto, tareas por estado, metas del año y el tiempo que falta.                                                                                                                                             |
+| **Perfil y ajustes** | Foto, nombre, zona horaria, contraseña y duración de cada fase.                                                                                                                                                                                              |
 
 Una tarea de la semana o una meta se puede convertir en tarea o en proyecto: sigue en su lista y se marca sola al completarlo.
 
