@@ -169,6 +169,51 @@ main {
 .task-button span {
   font-size: 0.875rem;
 }
+.task-card {
+  display: flex;
+  align-items: center;
+  max-width: min(32rem, 90vw);
+  border-radius: 1rem;
+  background: rgb(20 10 38 / 0.62);
+}
+.task-card .task-button {
+  min-width: 0;
+  padding-left: 0.25rem;
+  background: none;
+  text-align: left;
+}
+.task-card .task-button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+}
+.check i {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #fff;
+  border-radius: 0.4375rem;
+  transition: background-color 160ms;
+}
+.check:hover:not(:disabled) i {
+  background: rgb(255 255 255 / 0.2);
+}
+.done .check i {
+  border-color: #f8cf37;
+  background: #f8cf37;
+  color: #240e4e;
+}
+.done .task-button strong {
+  text-decoration: line-through;
+}
 .warning {
   background: #fff;
   color: #240e4e;
@@ -249,7 +294,7 @@ main {
   flex-direction: column;
   width: min(25rem, calc(100vw - 2.5rem));
   padding: 1.25rem;
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: 1.5rem;
   outline: none;
   box-shadow: 0 24px 60px -16px rgb(10 4 40 / 0.6);
@@ -258,6 +303,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   margin-bottom: 1rem;
 }
 .panel h2 {
@@ -284,6 +330,14 @@ main {
   }
 }
 
+/* The heading stays while the options scroll. */
+.options {
+  flex: 1;
+  min-height: 0;
+  margin-right: -0.75rem;
+  padding-right: 0.75rem;
+  overflow-y: auto;
+}
 .scenes {
   display: grid;
   grid-template-columns: 1fr 1fr;

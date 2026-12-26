@@ -1,0 +1,122 @@
+@if (tasks().error(); as error) {
+  <ft-load-error [error]="error" (retry)="tasks().reload()" />
+} @else if (tasks().status() === 'loading') {
+  <div class="grid gap-2">
+    @for (row of [1, 2, 3, 4]; track row) {
+      <hlm-skeleton class="h-12" />
+    }
+  </div>
+} @else if (!visible().length) {
+  <ft-empty-state
+    heading="No tienes tareas pendientes"
+    description="Crea una suelta, o dentro de un proyecto, y aparecerá aquí."
+  >
+    <a hlmBtn routerLink="/tareas">Crear una tarea</a>
+  </ft-empty-state>
+} @else {
+  @if (visible().length > 6 || query()) {
+    <input
+      hlmInput
+      type="search"
+      class="mb-3 shrink-0"
+      placeholder="Buscar tarea o proyecto"
+      aria-label="Buscar tarea o proyecto"
+      (input)="query.set($any($event.target).value)"
+    />
+  }
+  @if (selectedId()) {
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      class="mb-3 shrink-0"
+      (click)="chosen.emit(null)"
+    >
+      Seguir sin tarea
+    </button>
+  }
+  <div #scroller cdkScrollable class="thin-scrollbar -mr-3 min-h-0 flex-1 overflow-y-auto pr-3">
+    @for (group of groups(); track group.id) {
+      <h3 class="text-muted-foreground mt-2 mb-1 px-2 text-sm">{{ group.name }}</h3>
+      <ul
+        cdkDropList
+        cdkDropListLockAxis="y"
+        [cdkDropListDisabled]="!group.sortable"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @for (task of group.tasks; track task.id; let i = $index) {
+          <li
+            class="flex items-center gap-2 rounded-lg px-2 text-sm"
+            [class.bg-secondary]="task.id === selectedId()"
+            [attr.data-selected]="task.id === selectedId() || null"
+            cdkDrag
+            [cdkDragData]="task"
+            [cdkDragDisabled]="!isOpen(task)"
+          >
+            <span
+              cdkDragHandle
+              class="text-muted-foreground cursor-grab touch-none max-sm:hidden"
+              [class.invisible]="!group.sortable || !isOpen(task)"
+              aria-hidden="true"
+            >
+              <ng-icon name="lucideGripVertical" />
+            </span>
+            <hlm-checkbox
+              [checked]="!isOpen(task)"
+              [aria-label]="'Completar ' + task.name"
+              (checkedChange)="toggle(task)"
+            />
+            <button
+              type="button"
+              class="hover:text-primary-ink flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 text-left transition-colors"
+              [attr.aria-pressed]="task.id === selectedId()"
+              (click)="chosen.emit(task)"
+            >
+              <span
+                class="min-w-0 flex-1 break-words"
+                [class]="isOpen(task) ? '' : 'text-muted-foreground line-through'"
+              >
+                {{ task.name }}
+              </span>
+              @if (task.id === selectedId()) {
+                <ng-icon name="lucideTimer" class="text-primary-ink shrink-0" />
+              }
+              <span class="text-muted-foreground tabular shrink-0">
+                {{ task.completedPomodoros }}/{{ task.estimatedPomodoros }}
+              </span>
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              align="end"
+              [class.invisible]="!group.sortable || !isOpen(task)"
+              [attr.aria-label]="'Mover ' + task.name"
+              [hlmDropdownMenuTrigger]="menu"
+            >
+              <ng-icon name="lucideEllipsis" />
+            </button>
+            <ng-template #menu>
+              <!-- Only what can be done: the menu gives the focus to its first item. -->
+              <div hlmDropdownMenu class="w-36">
+                @if (i > 0) {
+                  <button hlmDropdownMenuItem type="button" (triggered)="move(task, i - 1)">
+                    <ng-icon name="lucideArrowUp" /> Subir
+                  </button>
+                }
+                @if (i < group.open - 1) {
+                  <button hlmDropdownMenuItem type="button" (triggered)="move(task, i + 1)">
+                    <ng-icon name="lucideArrowDown" /> Bajar
+                  </button>
+                }
+              </div>
+            </ng-template>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="text-muted-foreground px-2 text-sm">Ninguna tarea coincide con la búsqueda.</p>
+    }
+  </div>
+}

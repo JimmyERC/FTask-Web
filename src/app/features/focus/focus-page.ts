@@ -17,6 +17,7 @@ import {
   lucideBellOff,
   lucideCalendarDays,
   lucideChartColumn,
+  lucideCheck,
   lucideFolderKanban,
   lucideImage,
   lucideListChecks,
@@ -34,9 +35,11 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 import { Brand } from '@components/brand';
-import { notifyError, notifySuccess, notifyWarning } from '@lib/feedback';
+import { attempt, notifyError, notifySuccess, notifyWarning } from '@lib/feedback';
 import { plural } from '@lib/text';
-import { tasksResource, projectsResource } from '@features/projects/projects-api';
+import { ProjectsApi, projectsResource, tasksResource } from '@features/projects/projects-api';
+import { isOpen } from '@features/projects/task-order';
+import type { Task } from '@features/projects/projects.types';
 import { FocusAlerts } from './focus-alerts';
 import { FocusPrefs, SCENES } from './focus-prefs';
 import { FocusTimer } from './focus-timer';
@@ -55,6 +58,7 @@ import { TaskPicker } from './task-picker';
       lucideBellOff,
       lucideCalendarDays,
       lucideChartColumn,
+      lucideCheck,
       lucideFolderKanban,
       lucideImage,
       lucideListChecks,
@@ -87,6 +91,7 @@ export class FocusPage {
   protected readonly recorder = inject(SessionRecorder);
   protected readonly settings = inject(SettingsStore).settings;
 
+  private readonly api = inject(ProjectsApi);
   protected readonly tasks = tasksResource();
   protected readonly projects = projectsResource();
 
@@ -120,10 +125,20 @@ export class FocusPage {
     if (status === 'paused') return 'Continuar';
     return this.rest() ? 'Descansar' : 'Empezar';
   });
+  /** The chosen task as the API has it: the timer only keeps what it needs to count. */
+  protected readonly current = computed(() => {
+    const id = this.timer.task()?.id;
+    return this.tasks.hasValue() ? this.tasks.value().find((task) => task.id === id) : undefined;
+  });
+  protected readonly taskDone = computed(() => {
+    const task = this.current();
+    return !!task && !isOpen(task);
+  });
   protected readonly taskLine = computed(() => {
     const task = this.timer.task();
     if (!task) return '';
-    return `${task.completedPomodoros} de ${plural(task.estimatedPomodoros, 'Pomodoro', 'Pomodoros')}`;
+    const count = `${task.completedPomodoros} de ${plural(task.estimatedPomodoros, 'Pomodoro', 'Pomodoros')}`;
+    return this.taskDone() ? `Completada, ${count}` : count;
   });
   /** Only said when the phase changes, not every second. */
   protected readonly announcement = computed(
@@ -150,6 +165,25 @@ export class FocusPage {
 
   protected togglePanel(panel: 'tasks' | 'scenes'): void {
     this.panel.update((open) => (open === panel ? null : panel));
+  }
+
+  protected async toggleCurrent(): Promise<void> {
+    const task = this.current();
+    if (task) await this.toggleTask(task);
+  }
+
+  /** The timer goes on: a Pomodoro under way still counts for a task already completed. */
+  protected async toggleTask(task: Task): Promise<void> {
+    const open = isOpen(task);
+    this.tasks.update((tasks) =>
+      tasks.map((item) =>
+        item.id === task.id ? { ...item, status: open ? 'COMPLETED' : 'PENDING' } : item,
+      ),
+    );
+    await attempt(() =>
+      open ? this.api.complete('task', task.id) : this.api.reopen('task', task.id),
+    );
+    this.tasks.reload();
   }
 
   protected async toggleNotifications(): Promise<void> {
@@ -180,7 +214,8 @@ export class FocusPage {
 
   /** Space starts or pauses, except when a control has the focus. */
   protected shortcut(event: KeyboardEvent): void {
-    if (event.key === 'Escape') this.panel.set(null);
+    // An open menu takes the first Escape for itself.
+    if (event.key === 'Escape' && !event.defaultPrevented) this.panel.set(null);
     const target = event.target as HTMLElement;
     if (event.key !== ' ' || target.closest('button, a, input, select, textarea')) return;
     event.preventDefault();
