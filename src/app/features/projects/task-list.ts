@@ -169,7 +169,9 @@ export class TaskList {
 
   protected async edit(task: Task): Promise<void> {
     const saved = await this.dialogs.open<Task, TaskDialogContext>(TaskDialog, { task });
-    if (saved) this.reload();
+    if (!saved) return;
+    this.timer.refreshTask(saved);
+    this.reload();
   }
 
   protected async remove(task: Task): Promise<void> {

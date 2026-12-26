@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
@@ -152,6 +153,11 @@ export class FocusPage {
       title.setTitle(
         idle ? 'Enfoque · FTask' : `${this.timer.clock()} · ${this.labels[this.timer.phase()]}`,
       );
+    });
+    // Renamed or estimated again somewhere else: the timer keeps its own copy.
+    effect(() => {
+      const task = this.current();
+      if (task) untracked(() => this.timer.refreshTask(task));
     });
     // A finished session changes the task, so the list shows its new count.
     effect(() => {
