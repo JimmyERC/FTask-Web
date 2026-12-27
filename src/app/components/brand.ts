@@ -1,15 +1,13 @@
 import { Component, input } from '@angular/core';
+import { Logo } from './logo';
 
-/** Stands in for the logo until there is one: the letters FT and the name. */
+/** The logo and the name. */
 @Component({
   selector: 'ft-brand',
+  imports: [Logo],
   host: { class: 'inline-flex items-center gap-2' },
   template: `
-    <span
-      class="font-display grid size-8 shrink-0 place-items-center rounded-lg bg-(--gold) text-sm text-(--on-gold)"
-      aria-hidden="true"
-      >FT</span
-    >
+    <ft-logo class="size-9" />
     <span [class]="compact() ? 'sr-only' : 'text-base font-semibold tracking-tight'">FTask</span>
   `,
 })

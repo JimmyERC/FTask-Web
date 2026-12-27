@@ -34,6 +34,10 @@
      gold is only 1.5:1, so the text on gold is always --on-gold, and gold never writes on white. */
   --gold: #f8cf37;
   --on-gold: #240e4e;
+  /* The logo follows the palette; public/favicon.svg has its own copy. */
+  --logo-disc: var(--on-gold);
+  --logo-ink: #ffffff;
+  --logo-accent: var(--gold);
   --background: #ffffff;
   --foreground: #1c0b3d;
   --surface: #f6f3fb;
