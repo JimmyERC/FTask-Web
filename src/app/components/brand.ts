@@ -7,7 +7,7 @@ import { Logo } from './logo';
   imports: [Logo],
   host: { class: 'inline-flex items-center gap-2' },
   template: `
-    <ft-logo class="size-9" />
+    <ft-logo class="size-11" />
     <span [class]="compact() ? 'sr-only' : 'text-base font-semibold tracking-tight'">FTask</span>
   `,
 })
