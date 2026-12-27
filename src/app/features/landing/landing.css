@@ -71,7 +71,7 @@
   --accent: #5b21b6;
 }
 
-/* Opening: the letters show for a moment and the curtain goes up. */
+/* Opening: the logo shows for a moment and the curtain goes up. */
 .curtain {
   position: fixed;
   inset: 0;
@@ -80,13 +80,11 @@
   place-items: center;
   overflow: hidden;
   background: var(--primary);
-  color: var(--gold);
-  font-size: clamp(7rem, 24vw, 20rem);
-  line-height: 1;
   pointer-events: none;
   animation: lift 700ms cubic-bezier(0.83, 0, 0.17, 1) 620ms forwards;
 }
-.curtain span {
+.curtain ft-logo {
+  width: clamp(11rem, 34vmin, 22rem);
   animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes lift {
@@ -131,13 +129,9 @@
   background: var(--nav-hover);
 }
 .nav .nav-brand {
-  display: grid;
-  place-items: center;
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  background: var(--gold);
-  color: #240e4e;
 }
 .nav .nav-cta {
   background: var(--primary);

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePause, lucidePlay } from '@ng-icons/lucide';
 import { filter, interval } from 'rxjs';
+import { Logo } from '@components/logo';
 import { ThemeToggle } from '@components/theme-toggle';
 import { SessionStore } from '@features/auth/session-store';
 import { LandingStory } from './landing-story';
@@ -49,7 +50,7 @@ const PHASE_MS = 5200;
 
 @Component({
   selector: 'ft-landing',
-  imports: [RouterLink, NgIcon, LandingStory, ThemeToggle],
+  imports: [RouterLink, NgIcon, Logo, LandingStory, ThemeToggle],
   providers: [provideIcons({ lucidePause, lucidePlay })],
   templateUrl: './landing.html',
   styleUrl: './landing.css',

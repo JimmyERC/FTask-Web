@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#f8cf37"/><path fill="#240e4e" d="M6.5 8h8.2v3.4h-4.4v3h3.8v3.3h-3.8V24H6.5zM15.8 8h10v3.4h-3.1V24h-3.8V11.400h-3.1z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A tab icon cannot read the app's styles: keep these in step with the logo colors in src/styles.css. -->
+  <style>
+    .disc { fill: #240e4e }
+    .accent { fill: #f8cf37 }
+    .ink { fill: #fff }
+  </style>
+  <circle class="disc" cx="256" cy="256" r="256" />
+  <g transform="translate(256 256) scale(1.6) translate(-257 -258)">
+    <path class="accent" d="M154 168h120l-46 46h-14l-66 108 30-108h-44zM208 248h54l-20 36h-40l-20 64h-48z" />
+    <path class="ink" d="M292 168h88l-20 46h-32l-78 108 34-108h-38zM316 256l-30 92h-50z" />
+  </g>
+</svg>
