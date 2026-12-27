@@ -4,10 +4,21 @@
     .disc { fill: #240e4e }
     .accent { fill: #f8cf37 }
     .ink { fill: #fff }
+    .clock { fill: none; stroke: #fff; stroke-linecap: round }
   </style>
   <circle class="disc" cx="256" cy="256" r="256" />
-  <g transform="translate(256 256) scale(1.6) translate(-257 -258)">
-    <path class="accent" d="M154 168h120l-46 46h-14l-66 108 30-108h-44zM208 248h54l-20 36h-40l-20 64h-48z" />
-    <path class="ink" d="M292 168h88l-20 46h-32l-78 108 34-108h-38zM316 256l-30 92h-50z" />
+  <circle class="clock" cx="256" cy="256" r="230" stroke-width="20" />
+  <path class="clock" stroke-width="24" d="M256 62v38M256 412v38M62 256h38M412 256h38" />
+  <g class="clock" stroke-width="16">
+    <path d="M256 62v22" transform="rotate(30 256 256)" />
+    <path d="M256 62v22" transform="rotate(60 256 256)" />
+    <path d="M256 62v22" transform="rotate(120 256 256)" />
+    <path d="M256 62v22" transform="rotate(150 256 256)" />
+    <path d="M256 62v22" transform="rotate(210 256 256)" />
+    <path d="M256 62v22" transform="rotate(240 256 256)" />
+    <path d="M256 62v22" transform="rotate(300 256 256)" />
+    <path d="M256 62v22" transform="rotate(330 256 256)" />
   </g>
+  <path class="accent" d="M154 168h120l-46 46h-14l-66 108 30-108h-44zM208 248h54l-20 36h-40l-20 64h-48z" />
+  <path class="ink" d="M292 168h88l-20 46h-32l-78 108 34-108h-38zM316 256l-30 92h-50z" />
 </svg>
