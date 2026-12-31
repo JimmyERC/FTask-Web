@@ -8,7 +8,7 @@
 /* Low windows, like a laptop with the browser bars: the forms tighten to fit without scrolling. */
 @custom-variant short (@media (max-height: 800px));
 
-/* Same scale as PragmaCRM: roomier spacing and text that grows with the screen. */
+/* Roomier spacing and text that grows with the screen. */
 @theme inline {
   --spacing: 0.3125rem;
   --text-xs: clamp(0.75rem, 0.35rem + 0.5vw, 0.8125rem);
