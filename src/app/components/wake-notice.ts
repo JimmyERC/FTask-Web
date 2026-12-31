@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ApiWake } from '@lib/api/api-wake';
 
-/** Explains a long first load. The live region is always there so readers announce it. */
+/** Explains the wait while the API restarts, for example after an update. The live region is always there so readers announce it. */
 @Component({
   selector: 'ft-wake-notice',
   host: {
@@ -17,7 +17,7 @@ import { ApiWake } from '@lib/api/api-wake';
           class="border-track border-t-primary-ink size-5 shrink-0 animate-spin rounded-full border-2 motion-reduce:animate-none"
           aria-hidden="true"
         ></span>
-        Despertando FTask. La primera carga puede tardar un par de minutos.
+        FTask se está reiniciando. Seguirá solo en un par de minutos.
       </p>
     }
   `,

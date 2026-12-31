@@ -40,6 +40,17 @@ describe('ApiWake', () => {
     expect(wake.waking()).toBe(false);
   });
 
+  it('says nothing when the API is only slow', async () => {
+    ask.mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve({ status: 401 }), 8_000)),
+    );
+    const ready = wake.ready();
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect(wake.waking()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1_000);
+    await ready;
+  });
+
   it('lets the request go when there is no connection', async () => {
     ask.mockRejectedValue(new TypeError('Failed to fetch'));
     await expect(wake.ready()).resolves.toBeUndefined();
