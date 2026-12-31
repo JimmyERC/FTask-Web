@@ -56,7 +56,7 @@ main {
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 999px;
-  background: #04200a;
+  background: #1c2727;
 }
 .phases button {
   min-height: 2.5rem;
@@ -72,7 +72,7 @@ main {
 }
 .phases button[aria-pressed='true'] {
   background: #fff;
-  color: #002809;
+  color: #070d0d;
   font-weight: 600;
 }
 
@@ -87,7 +87,7 @@ main {
   position: absolute;
   inset: 2.5%;
   border-radius: 50%;
-  background: rgb(0 24 6 / 0.82);
+  background: rgb(7 13 13 / 0.9);
 }
 .dial svg {
   position: absolute;
@@ -152,12 +152,12 @@ main {
   max-width: min(32rem, 90vw);
   padding: 0.5rem 1.25rem;
   border-radius: 1rem;
-  background: rgb(0 24 6 / 0.62);
+  background: rgb(7 13 13 / 0.85);
   text-align: center;
   transition: background-color 160ms;
 }
 .task-button:hover {
-  background: rgb(0 24 6 / 0.85);
+  background: #070d0d;
 }
 .task-button strong {
   overflow: hidden;
@@ -174,7 +174,7 @@ main {
   align-items: center;
   max-width: min(32rem, 90vw);
   border-radius: 1rem;
-  background: rgb(0 24 6 / 0.62);
+  background: rgb(7 13 13 / 0.85);
 }
 .task-card .task-button {
   min-width: 0;
@@ -207,25 +207,28 @@ main {
   background: rgb(255 255 255 / 0.2);
 }
 .done .check i {
-  border-color: #00ac00;
-  background: #00ac00;
-  color: #002809;
+  border-color: #ff6700;
+  background: #ff6700;
+  color: #070d0d;
 }
 .done .task-button strong {
   text-decoration: line-through;
 }
 .warning {
   background: #fff;
-  color: #002809;
+  color: #070d0d;
 }
 .warning strong {
   font-size: 1rem;
   white-space: normal;
 }
 .warning:hover {
-  background: #e3f2e4;
+  background: #ffe9db;
 }
 .offline {
+  padding: 0.375rem 1rem;
+  border-radius: 1rem;
+  background: rgb(7 13 13 / 0.85);
   font-size: 0.875rem;
 }
 .offline button {
@@ -241,8 +244,8 @@ main {
   margin: 1rem auto 1.5rem;
   padding: 0.5rem;
   border-radius: 999px;
-  background: #020f05;
-  box-shadow: 0 16px 44px -14px rgb(0 20 4 / 0.7);
+  background: #1c2727;
+  box-shadow: 0 16px 44px -14px rgb(0 0 0 / 0.7);
 }
 .icon {
   display: grid;
@@ -269,8 +272,8 @@ main {
   height: 3.25rem;
   padding-inline: 1.5rem;
   border-radius: 999px;
-  background: #00ac00;
-  color: #002809;
+  background: #ff6700;
+  color: #070d0d;
   font-size: 1.0625rem;
   font-weight: 600;
   transition:
@@ -278,7 +281,7 @@ main {
     transform 160ms;
 }
 .start:hover {
-  background: #1fc41f;
+  background: #ff8533;
 }
 .start:active {
   transform: scale(0.97);
@@ -297,7 +300,7 @@ main {
   overflow: hidden;
   border-radius: 1.5rem;
   outline: none;
-  box-shadow: 0 24px 60px -16px rgb(0 20 4 / 0.6);
+  box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.6);
 }
 .panel > header {
   display: flex;

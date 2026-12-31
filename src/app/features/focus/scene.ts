@@ -2,8 +2,8 @@ import { Component, input } from '@angular/core';
 import type { SceneId } from './focus-prefs';
 
 /**
- * The background of the focus page, drawn with the brand colours. Focus is green
- * and breaks are black; the colours cross over when the phase changes.
+ * The background of the focus page, drawn with the brand colours. Focus is a
+ * sunset and breaks are the night; the colours cross over when the phase changes.
  */
 @Component({
   selector: 'ft-scene',

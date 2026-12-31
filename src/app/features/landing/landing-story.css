@@ -1,39 +1,43 @@
 :host {
-  --band: #008000;
-  --pale-tile: #a4e4ac;
+  --band: #070d0d;
+  --pale-tile: #ff6700;
   --sheet: #ffffff;
-  --text: #002809;
-  --soft: #4a5a4c;
-  --board: #00ac00;
-  --on-board: #000000;
+  --text: #070d0d;
+  --soft: #566363;
+  --board: #ff6700;
+  --on-board: #070d0d;
   --tile: #ffffff;
-  --mark: #008000;
-  --focus: #008000;
-  --end: #00ac00;
-  --end-word: #002809;
-  --end-text: #000000;
-  --cta: #002809;
+  --mark: #ff6700;
+  --focus: #ff6700;
+  --end: #ff6700;
+  --end-word: #070d0d;
+  --end-text: #070d0d;
+  --cta: #070d0d;
   --on-cta: #ffffff;
-  --rule: rgb(0 40 9 / 0.2);
+  --rule: rgb(7 13 13 / 0.2);
   color: var(--text);
+  --on-band: #ffffff;
+  --break: #070d0d;
 }
 :host-context(.dark) {
-  --sheet: #0a170c;
+  --sheet: #111a1a;
   --text: #ffffff;
-  --soft: #b8cab9;
-  --board: #06400f;
+  --soft: #aab8b8;
+  --board: #1c2727;
   --on-board: #ffffff;
-  --tile: #0a170c;
-  --mark: #22c55e;
-  --focus: #16a34a;
-  --end: #040f06;
-  --end-word: #22c55e;
+  --tile: #111a1a;
+  --mark: #ff6700;
+  --focus: #ff6700;
+  --end: #070d0d;
+  --end-word: #ff6700;
   --end-text: #ffffff;
-  --cta: #22c55e;
-  --on-cta: #052e16;
+  --cta: #ff6700;
+  --on-cta: #070d0d;
   --rule: rgb(255 255 255 / 0.2);
-  --band: #06400f;
-  --pale-tile: #e8c65a;
+  --band: #1c2727;
+  --pale-tile: #ff6700;
+  --on-band: #ffffff;
+  --break: #f2f5f5;
 }
 .sheet {
   position: relative;
@@ -45,9 +49,9 @@
 .white {
   background: var(--sheet);
 }
-.green {
+.band {
   background: var(--band);
-  color: #fff;
+  color: var(--on-band);
 }
 h2 {
   font-size: clamp(2rem, 4.6vw, 4rem);
@@ -114,11 +118,11 @@ h2 {
   background: var(--mark);
 }
 
-.sheet.green > * {
+.sheet.band > * {
   max-width: 1300px;
   margin-inline: auto;
 }
-.sheet.green .wide {
+.sheet.band .wide {
   max-width: 1300px;
 }
 .plans {
@@ -133,9 +137,9 @@ h2 {
   color: var(--text);
 }
 .plan.pale {
-  --text: #002809;
+  --text: #070d0d;
   --tile: var(--pale-tile);
-  --rule: rgb(0 40 9 / 0.2);
+  --rule: rgb(7 13 13 / 0.2);
 }
 .plan h3 {
   font-size: 1.5rem;
@@ -211,7 +215,7 @@ input[type='range'] {
   background: var(--focus);
 }
 .line .rest {
-  background: var(--pale-tile);
+  background: var(--break);
 }
 .grow-in {
   animation: grow-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
