@@ -5,6 +5,7 @@ import { HlmButton } from '@ui/button';
 import { HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
 import { HlmInput } from '@ui/input';
 import { HlmTextarea } from '@ui/textarea';
+import { notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
@@ -85,6 +86,7 @@ export class TaskDialog {
       submission: {
         action: onSubmit(async () => {
           this.ref.close(await this.api.updateTask(this.context.task.id, this.model()));
+          notifySuccess('Tarea actualizada.');
         }),
       },
     },

@@ -4,6 +4,7 @@ import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmButton } from '@ui/button';
 import { HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
 import { HlmInput } from '@ui/input';
+import { notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
@@ -89,6 +90,7 @@ export class SectionDialog {
               ? await this.api.updateSection(section.id, this.model())
               : await this.api.createSection(year, this.model(), parent?.id),
           );
+          notifySuccess(section ? 'Sección actualizada.' : 'Sección creada.');
         }),
       },
     },

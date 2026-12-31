@@ -119,7 +119,7 @@ export class GoalsPage {
   }
 
   protected async createYear(year: number): Promise<void> {
-    if (!(await attempt(() => this.api.createList(year)))) return;
+    if (!(await attempt(() => this.api.createList(year), `Lista de ${year} creada.`))) return;
     this.years.reload();
     this.show(year);
   }
@@ -153,7 +153,7 @@ export class GoalsPage {
       confirmLabel: 'Eliminar sección',
       destructive: true,
     });
-    if (confirmed) await this.save(() => this.api.removeSection(section.id));
+    if (confirmed) await this.save(() => this.api.removeSection(section.id), 'Sección eliminada.');
   }
 
   protected async editItem(sectionId: string, item?: GoalItem): Promise<void> {
@@ -170,7 +170,10 @@ export class GoalsPage {
     this.change((items) =>
       items.map((other) => (other.id === item.id ? { ...other, done } : other)),
     );
-    return this.save(() => this.api.updateItem(item.id, { done }));
+    return this.save(
+      () => this.api.updateItem(item.id, { done }),
+      done ? 'Meta completada.' : 'Meta reabierta.',
+    );
   }
 
   protected drop({
@@ -213,7 +216,7 @@ export class GoalsPage {
       confirmLabel: 'Eliminar meta',
       destructive: true,
     });
-    if (confirmed) await this.save(() => this.api.removeItem(item.id));
+    if (confirmed) await this.save(() => this.api.removeItem(item.id), 'Meta eliminada.');
   }
 
   private change(update: (items: GoalItem[], sectionId: string) => GoalItem[]): void {
@@ -225,8 +228,9 @@ export class GoalsPage {
     this.source.update((list) => list && { ...list, sections: list.sections.map(apply) });
   }
 
-  private async save(work: () => Promise<unknown>): Promise<void> {
-    await attempt(work);
+  /** Without a message, for the changes of order: the row is already where it was dropped. */
+  private async save(work: () => Promise<unknown>, success?: string): Promise<void> {
+    await attempt(work, success);
     this.source.reload();
   }
 }

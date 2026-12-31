@@ -4,6 +4,7 @@ import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmButton } from '@ui/button';
 import { HlmDialogDescription, HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
 import { HlmInput } from '@ui/input';
+import { notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
@@ -82,6 +83,7 @@ export class TemplateDialog {
               ? await this.api.update(template.id, this.model())
               : await this.api.create(this.model()),
           );
+          notifySuccess(template ? 'Plantilla actualizada.' : 'Plantilla creada.');
         }),
       },
     },
