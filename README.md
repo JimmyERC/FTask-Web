@@ -51,7 +51,7 @@ FTASK_API_URL=https://p01--ftask-api--zphkxgfgsvx5.code.run npm start
 
 ## Arquitectura
 
-La organización es por funcionalidad, la misma de PragmaCRM-Web adaptada a Angular:
+La organización es por funcionalidad:
 
 ```text
 src/app

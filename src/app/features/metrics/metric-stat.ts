@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-/** One number with its name, as in the metrics of PragmaCRM. */
+/** One number with its name. */
 @Component({
   selector: 'ft-metric-stat',
   host: { class: 'bg-card shadow-card block rounded-xl p-5' },
