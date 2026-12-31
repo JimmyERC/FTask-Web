@@ -1,7 +1,17 @@
 import { Component, inject } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCircleCheck, lucideTriangleAlert } from '@ng-icons/lucide';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
-import { HlmButton } from '@ui/button';
-import { HlmDialogDescription, HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
+import {
+  HlmAlertDialogAction,
+  HlmAlertDialogCancel,
+  HlmAlertDialogContent,
+  HlmAlertDialogDescription,
+  HlmAlertDialogFooter,
+  HlmAlertDialogHeader,
+  HlmAlertDialogMedia,
+  HlmAlertDialogTitle,
+} from '@ui/alert-dialog';
 
 export interface ConfirmOptions {
   title: string;
@@ -12,23 +22,40 @@ export interface ConfirmOptions {
 
 @Component({
   selector: 'ft-confirm-dialog',
-  imports: [HlmButton, HlmDialogHeader, HlmDialogTitle, HlmDialogDescription, HlmDialogFooter],
+  imports: [
+    NgIcon,
+    HlmAlertDialogAction,
+    HlmAlertDialogCancel,
+    HlmAlertDialogContent,
+    HlmAlertDialogDescription,
+    HlmAlertDialogFooter,
+    HlmAlertDialogHeader,
+    HlmAlertDialogMedia,
+    HlmAlertDialogTitle,
+  ],
+  providers: [provideIcons({ lucideCircleCheck, lucideTriangleAlert })],
   template: `
-    <hlm-dialog-header>
-      <h2 hlmDialogTitle>{{ options.title }}</h2>
-      <p hlmDialogDescription>{{ options.description }}</p>
-    </hlm-dialog-header>
-    <hlm-dialog-footer class="mt-6">
-      <button hlmBtn type="button" variant="outline" (click)="ref.close(false)">Cancelar</button>
-      <button
-        hlmBtn
-        type="button"
-        [variant]="options.destructive ? 'destructive' : 'default'"
-        (click)="ref.close(true)"
-      >
-        {{ options.confirmLabel }}
-      </button>
-    </hlm-dialog-footer>
+    <hlm-alert-dialog-content>
+      <hlm-alert-dialog-header>
+        <hlm-alert-dialog-media
+          [class]="options.destructive ? 'bg-destructive/10 text-destructive' : 'text-primary-ink'"
+        >
+          <ng-icon [name]="options.destructive ? 'lucideTriangleAlert' : 'lucideCircleCheck'" />
+        </hlm-alert-dialog-media>
+        <h2 hlmAlertDialogTitle>{{ options.title }}</h2>
+        <p hlmAlertDialogDescription>{{ options.description }}</p>
+      </hlm-alert-dialog-header>
+      <hlm-alert-dialog-footer>
+        <button hlmAlertDialogCancel>Cancelar</button>
+        <button
+          hlmAlertDialogAction
+          [variant]="options.destructive ? 'destructive' : 'default'"
+          (click)="ref.close(true)"
+        >
+          {{ options.confirmLabel }}
+        </button>
+      </hlm-alert-dialog-footer>
+    </hlm-alert-dialog-content>
   `,
 })
 export class ConfirmDialog {
