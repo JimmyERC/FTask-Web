@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- A tab icon cannot read the app's styles: keep these in step with the logo colors in src/styles.css. -->
   <style>
-    .disc { fill: #000 }
-    .accent { fill: #00ac00 }
+    .disc { fill: #1c0230 }
+    .accent { fill: #c233f5 }
     .ink { fill: #fff }
     .clock { fill: none; stroke: #fff; stroke-linecap: round }
   </style>

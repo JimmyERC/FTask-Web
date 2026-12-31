@@ -1,12 +1,12 @@
 .panel {
-  --panel: #008000;
+  --panel: #560484;
   --word: min(7.2vw, 18dvh);
   background: radial-gradient(60% 60% at 50% 40%, rgb(255 255 255 / 0.18), transparent 70%)
     var(--panel);
   color: var(--pale);
 }
 :host-context(.dark) .panel {
-  --panel: #06400f;
+  --panel: #3e0564;
 }
 .dial {
   position: absolute;
@@ -24,13 +24,13 @@
   stroke-linecap: round;
 }
 .hand {
-  stroke: #002809;
+  stroke: #1c0230;
   stroke-width: 7;
   stroke-linecap: round;
   animation: sweep 60s linear infinite;
 }
 .hub {
-  fill: #002809;
+  fill: #1c0230;
 }
 .word {
   position: absolute;

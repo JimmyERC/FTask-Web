@@ -22,99 +22,99 @@
   --color-primary-ink: var(--primary-ink);
   --color-bright: var(--bright);
   --color-track: var(--track);
-  --shadow-card: 0 1px 2px rgb(0 40 9 / 0.05), 0 4px 16px -4px rgb(0 40 9 / 0.08);
-  --shadow-float: 0 1px 3px rgb(0 40 9 / 0.07), 0 16px 40px -12px rgb(0 40 9 / 0.22);
+  --shadow-card: 0 1px 2px rgb(28 2 48 / 0.05), 0 4px 16px -4px rgb(28 2 48 / 0.08);
+  --shadow-float: 0 1px 3px rgb(28 2 48 / 0.07), 0 16px 40px -12px rgb(28 2 48 / 0.22);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 }
 
 :root {
   color-scheme: light;
-  /* Brand: black, green #008000, bright green #00ac00 and white.
-     White on the bright green is only 3:1, so its text is always --on-bright. The two greens
-     are too close to put one on the other: over --primary the accent is --pale. */
-  --bright: #00ac00;
-  --on-bright: #000000;
-  --pale: #a4e4ac;
+  /* Brand: deep purple #560484, purple #7f12a8, neon #c233f5, lavender #cda5e6 and white.
+     White on the neon is only 3.7:1, so its text is always --on-bright. Small text over the
+     purples is white or --pale; the neon there is for shapes and very large words. */
+  --bright: #c233f5;
+  --on-bright: #1c0230;
+  --pale: #cda5e6;
   /* The logo follows the palette; public/favicon.svg has its own copy. */
-  --logo-disc: #000000;
+  --logo-disc: #1c0230;
   --logo-ink: #ffffff;
   --logo-accent: var(--bright);
   --background: #ffffff;
-  --foreground: #0a0f0a;
-  --surface: #eef6ef;
+  --foreground: #1c0230;
+  --surface: #f9f3fc;
   --card: #ffffff;
-  --card-foreground: #0a0f0a;
+  --card-foreground: #1c0230;
   --popover: #ffffff;
-  --popover-foreground: #0a0f0a;
-  --primary: #008000;
+  --popover-foreground: #1c0230;
+  --primary: #7f12a8;
   --primary-foreground: #ffffff;
-  --primary-ink: #008000;
-  --secondary: #dff0e0;
-  --secondary-foreground: #00480a;
-  --muted: #f1f6f1;
-  --muted-foreground: #566257;
-  --accent: #e3f2e4;
-  --accent-foreground: #00480a;
+  --primary-ink: #7f12a8;
+  --secondary: #f0def8;
+  --secondary-foreground: #560484;
+  --muted: #f7f0fb;
+  --muted-foreground: #6b5a78;
+  --accent: #f3e6fa;
+  --accent-foreground: #560484;
   --destructive: #c01f3c;
-  --border: #dbe6dc;
-  --input: #7f8f81;
-  --ring: #008000;
-  --track: #dcebdd;
-  --chart-1: #008000;
+  --border: #eadcf2;
+  --input: #937f9f;
+  --ring: #a610e1;
+  --track: #eedff6;
+  --chart-1: #7f12a8;
   --chart-2: #eda100;
-  --chart-3: #2a78d6;
-  --chart-4: #c7d6c8;
-  --chart-5: #e1ebe2;
+  --chart-3: #b98bd6;
+  --chart-4: #d9c2e6;
+  --chart-5: #eedff6;
   --radius: 1rem;
-  --sidebar: #008000;
+  --sidebar: #560484;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #a4e4ac;
-  --sidebar-primary-foreground: #002809;
+  --sidebar-primary: #cda5e6;
+  --sidebar-primary-foreground: #1c0230;
   --sidebar-accent: rgb(0 0 0 / 0.2);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #008000;
+  --sidebar-border: #560484;
   --sidebar-ring: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
-  /* Green blacks, and a brighter green that carries dark text. */
-  --bright: #22c55e;
-  --on-bright: #052e16;
-  --pale: #5bbe62;
-  --background: #040f06;
-  --foreground: #f2f8f2;
-  --surface: #040f06;
-  --card: #0a170c;
-  --card-foreground: #f2f8f2;
-  --popover: #122015;
-  --popover-foreground: #f2f8f2;
-  --primary: #22c55e;
-  --primary-foreground: #052e16;
-  --primary-ink: #22c55e;
-  --secondary: #18301c;
-  --secondary-foreground: #f2f8f2;
-  --muted: #1a281c;
-  --muted-foreground: #b8cab9;
-  --accent: #17331c;
-  --accent-foreground: #f2f8f2;
+  /* Purple blacks, with the same neon and a brighter purple for the buttons. */
+  --bright: #c233f5;
+  --on-bright: #1c0230;
+  --pale: #cda5e6;
+  --background: #15041f;
+  --foreground: #f6ecfb;
+  --surface: #15041f;
+  --card: #220a33;
+  --card-foreground: #f6ecfb;
+  --popover: #2d1041;
+  --popover-foreground: #f6ecfb;
+  --primary: #a610e1;
+  --primary-foreground: #ffffff;
+  --primary-ink: #d98af8;
+  --secondary: #3b1754;
+  --secondary-foreground: #f6ecfb;
+  --muted: #2e1442;
+  --muted-foreground: #c4abd3;
+  --accent: #3b1754;
+  --accent-foreground: #f6ecfb;
   --destructive: #ff8086;
   --border: rgb(255 255 255 / 0.14);
   --input: rgb(255 255 255 / 0.42);
-  --ring: #22c55e;
-  --track: #1f3323;
-  --chart-1: #16a34a;
+  --ring: #c233f5;
+  --track: #3d1c55;
+  --chart-1: #b124e8;
   --chart-2: #d97706;
-  --chart-3: #3987e5;
-  --chart-4: #334234;
-  --chart-5: #1f2d20;
-  --sidebar: #06300e;
-  --sidebar-foreground: #f2f8f2;
+  --chart-3: #d9b3f0;
+  --chart-4: #54306e;
+  --chart-5: #3d1c55;
+  --sidebar: #3e0564;
+  --sidebar-foreground: #f6ecfb;
   --sidebar-accent: rgb(255 255 255 / 0.14);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #06300e;
-  --sidebar-ring: #22c55e;
+  --sidebar-border: #3e0564;
+  --sidebar-ring: #c233f5;
 }
 
 @layer base {
@@ -173,9 +173,9 @@
   }
 }
 
-/* The sidebar is green in both themes, so it takes the light inks. */
+/* The sidebar is purple in both themes, so it takes the light inks. */
 [data-sidebar='sidebar'] {
-  --muted-foreground: #eefaef;
+  --muted-foreground: #ead5f5;
   --primary-ink: var(--pale);
   background-image: linear-gradient(transparent, rgb(0 0 0 / 0.18));
 }
@@ -216,7 +216,7 @@
   border-radius: var(--radius);
   background: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 16px 40px -12px rgb(0 40 9 / 0.4);
+  box-shadow: 0 16px 40px -12px rgb(28 2 48 / 0.4);
 }
 .cdk-drag-placeholder {
   opacity: 0.35;
