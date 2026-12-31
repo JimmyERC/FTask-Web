@@ -1,12 +1,17 @@
 .panel {
-  --panel: #008000;
+  --panel: #ff6700;
+  --disc: #070d0d;
+  --hand: #ff6700;
   --word: min(7.2vw, 18dvh);
   background: radial-gradient(60% 60% at 50% 40%, rgb(255 255 255 / 0.18), transparent 70%)
     var(--panel);
-  color: var(--pale);
+  color: #070d0d;
 }
 :host-context(.dark) .panel {
-  --panel: #06400f;
+  --panel: #1c2727;
+  --disc: #ff6700;
+  --hand: #070d0d;
+  color: #ff6700;
 }
 .dial {
   position: absolute;
@@ -16,21 +21,22 @@
   margin-inline: auto;
 }
 .disc {
-  fill: var(--pale);
+  fill: var(--disc);
 }
 .ticks {
-  stroke: rgb(255 255 255 / 0.55);
+  stroke: currentColor;
+  opacity: 0.7;
   stroke-width: 2.5;
   stroke-linecap: round;
 }
 .hand {
-  stroke: #002809;
+  stroke: var(--hand);
   stroke-width: 7;
   stroke-linecap: round;
   animation: sweep 60s linear infinite;
 }
 .hub {
-  fill: #002809;
+  fill: var(--hand);
 }
 .word {
   position: absolute;

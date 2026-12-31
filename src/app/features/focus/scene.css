@@ -1,10 +1,10 @@
 :host {
-  /* White text stays above 4.5:1 on all but the bright green (t1), where the page puts a dark backing. */
-  --sky: #008000;
-  --t1: #00ac00;
-  --t2: #006b04;
-  --t3: #004d07;
-  --t4: #002809;
+  /* The sky carries the white text of the menu; over the rest, the page puts a dark backing. */
+  --sky: #070d0d;
+  --t1: #ff6700;
+  --t2: #ff6700;
+  --t3: #c24e00;
+  --t4: #7a3100;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -12,11 +12,11 @@
   transition: background-color 1400ms ease;
 }
 :host([data-rest='true']) {
-  --sky: #020a04;
-  --t1: #00ac00;
-  --t2: #06400f;
-  --t3: #042a0a;
-  --t4: #010602;
+  --sky: #070d0d;
+  --t1: #f2f5f5;
+  --t2: #2a3737;
+  --t3: #1c2727;
+  --t4: #111a1a;
 }
 svg {
   width: 100%;

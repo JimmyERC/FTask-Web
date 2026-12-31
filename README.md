@@ -81,7 +81,7 @@ src/app
 
 ## Diseño
 
-La paleta combina negro, verde `#008000`, verde claro `#00AC00` y blanco, con un verde más vivo (`#22C55E`) sobre negro verdoso en el tema oscuro. Todo el texto usa Montserrat. Hay tema claro y oscuro, y las animaciones respetan la preferencia de movimiento reducido del sistema. El logo (`components/logo.ts`) toma sus colores de las variables `--logo-*` de `styles.css`; el icono de la pestaña (`public/favicon.svg`) lleva su propia copia, porque el navegador lo carga aparte.
+La paleta combina naranja intenso `#FF6700` y casi negro `#070D0D`, con blanco y grises fríos entre los dos; el tema oscuro pasa el casi negro al fondo. Todo el texto usa Montserrat. Hay tema claro y oscuro, y las animaciones respetan la preferencia de movimiento reducido del sistema. El logo (`components/logo.ts`) toma sus colores de las variables `--logo-*` de `styles.css`; el icono de la pestaña (`public/favicon.svg`) lleva su propia copia, porque el navegador lo carga aparte.
 
 ## Despliegue
 
