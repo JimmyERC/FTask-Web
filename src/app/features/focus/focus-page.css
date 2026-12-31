@@ -38,7 +38,7 @@ main,
   transition: background-color 160ms;
 }
 .top nav a:hover {
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(0 0 0 / 0.2);
 }
 .top nav span {
   display: none;
@@ -56,7 +56,7 @@ main {
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 999px;
-  background: #1f0d40;
+  background: #04200a;
 }
 .phases button {
   min-height: 2.5rem;
@@ -72,7 +72,7 @@ main {
 }
 .phases button[aria-pressed='true'] {
   background: #fff;
-  color: #240e4e;
+  color: #002809;
   font-weight: 600;
 }
 
@@ -81,13 +81,13 @@ main {
   width: min(54dvh, 84vw, 620px);
   aspect-ratio: 1;
 }
-/* Keeps the digits readable when the gold sun passes behind them. */
+/* Keeps the digits readable when the bright sun passes behind them. */
 .dial::before {
   content: '';
   position: absolute;
   inset: 2.5%;
   border-radius: 50%;
-  background: rgb(20 10 38 / 0.82);
+  background: rgb(0 24 6 / 0.82);
 }
 .dial svg {
   position: absolute;
@@ -152,12 +152,12 @@ main {
   max-width: min(32rem, 90vw);
   padding: 0.5rem 1.25rem;
   border-radius: 1rem;
-  background: rgb(20 10 38 / 0.62);
+  background: rgb(0 24 6 / 0.62);
   text-align: center;
   transition: background-color 160ms;
 }
 .task-button:hover {
-  background: rgb(20 10 38 / 0.85);
+  background: rgb(0 24 6 / 0.85);
 }
 .task-button strong {
   overflow: hidden;
@@ -174,7 +174,7 @@ main {
   align-items: center;
   max-width: min(32rem, 90vw);
   border-radius: 1rem;
-  background: rgb(20 10 38 / 0.62);
+  background: rgb(0 24 6 / 0.62);
 }
 .task-card .task-button {
   min-width: 0;
@@ -207,23 +207,23 @@ main {
   background: rgb(255 255 255 / 0.2);
 }
 .done .check i {
-  border-color: #f8cf37;
-  background: #f8cf37;
-  color: #240e4e;
+  border-color: #00ac00;
+  background: #00ac00;
+  color: #002809;
 }
 .done .task-button strong {
   text-decoration: line-through;
 }
 .warning {
   background: #fff;
-  color: #240e4e;
+  color: #002809;
 }
 .warning strong {
   font-size: 1rem;
   white-space: normal;
 }
 .warning:hover {
-  background: #f0e9fc;
+  background: #e3f2e4;
 }
 .offline {
   font-size: 0.875rem;
@@ -241,8 +241,8 @@ main {
   margin: 1rem auto 1.5rem;
   padding: 0.5rem;
   border-radius: 999px;
-  background: #140a26;
-  box-shadow: 0 16px 44px -14px rgb(10 4 40 / 0.7);
+  background: #020f05;
+  box-shadow: 0 16px 44px -14px rgb(0 20 4 / 0.7);
 }
 .icon {
   display: grid;
@@ -269,8 +269,8 @@ main {
   height: 3.25rem;
   padding-inline: 1.5rem;
   border-radius: 999px;
-  background: #f8cf37;
-  color: #240e4e;
+  background: #00ac00;
+  color: #002809;
   font-size: 1.0625rem;
   font-weight: 600;
   transition:
@@ -278,7 +278,7 @@ main {
     transform 160ms;
 }
 .start:hover {
-  background: #ffdf6b;
+  background: #1fc41f;
 }
 .start:active {
   transform: scale(0.97);
@@ -297,7 +297,7 @@ main {
   overflow: hidden;
   border-radius: 1.5rem;
   outline: none;
-  box-shadow: 0 24px 60px -16px rgb(10 4 40 / 0.6);
+  box-shadow: 0 24px 60px -16px rgb(0 20 4 / 0.6);
 }
 .panel > header {
   display: flex;

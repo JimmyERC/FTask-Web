@@ -20,97 +20,101 @@
   --font-sans: 'Montserrat Variable', system-ui, -apple-system, sans-serif;
   --color-surface: var(--surface);
   --color-primary-ink: var(--primary-ink);
-  --color-gold: var(--gold);
+  --color-bright: var(--bright);
   --color-track: var(--track);
-  --shadow-card: 0 1px 2px rgb(36 14 78 / 0.05), 0 4px 16px -4px rgb(36 14 78 / 0.08);
-  --shadow-float: 0 1px 3px rgb(36 14 78 / 0.07), 0 16px 40px -12px rgb(36 14 78 / 0.22);
+  --shadow-card: 0 1px 2px rgb(0 40 9 / 0.05), 0 4px 16px -4px rgb(0 40 9 / 0.08);
+  --shadow-float: 0 1px 3px rgb(0 40 9 / 0.07), 0 16px 40px -12px rgb(0 40 9 / 0.22);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 }
 
 :root {
   color-scheme: light;
-  /* Brand: purple first, with gold and white (light) or gold and black (dark). White on the
-     gold is only 1.5:1, so the text on gold is always --on-gold, and gold never writes on white. */
-  --gold: #f8cf37;
-  --on-gold: #240e4e;
+  /* Brand: black, green #008000, bright green #00ac00 and white.
+     White on the bright green is only 3:1, so its text is always --on-bright. The two greens
+     are too close to put one on the other: over --primary the accent is --pale. */
+  --bright: #00ac00;
+  --on-bright: #000000;
+  --pale: #a4e4ac;
   /* The logo follows the palette; public/favicon.svg has its own copy. */
-  --logo-disc: var(--on-gold);
+  --logo-disc: #000000;
   --logo-ink: #ffffff;
-  --logo-accent: var(--gold);
+  --logo-accent: var(--bright);
   --background: #ffffff;
-  --foreground: #1c0b3d;
-  --surface: #f6f3fb;
+  --foreground: #0a0f0a;
+  --surface: #eef6ef;
   --card: #ffffff;
-  --card-foreground: #1c0b3d;
+  --card-foreground: #0a0f0a;
   --popover: #ffffff;
-  --popover-foreground: #1c0b3d;
-  --primary: #5b21b6;
+  --popover-foreground: #0a0f0a;
+  --primary: #008000;
   --primary-foreground: #ffffff;
-  --primary-ink: #5b21b6;
-  --secondary: #ece4fa;
-  --secondary-foreground: #3b1482;
-  --muted: #f3eefb;
-  --muted-foreground: #625a75;
-  --accent: #f0e9fc;
-  --accent-foreground: #3b1482;
+  --primary-ink: #008000;
+  --secondary: #dff0e0;
+  --secondary-foreground: #00480a;
+  --muted: #f1f6f1;
+  --muted-foreground: #566257;
+  --accent: #e3f2e4;
+  --accent-foreground: #00480a;
   --destructive: #c01f3c;
-  --border: #e6def3;
-  --input: #8f84a6;
-  --ring: #7c3aed;
-  --track: #ebe4f7;
-  --chart-1: #5b21b6;
-  --chart-2: #b07d00;
-  --chart-3: #9b7bf0;
-  --chart-4: #d3c8ea;
-  --chart-5: #ebe4f7;
+  --border: #dbe6dc;
+  --input: #7f8f81;
+  --ring: #008000;
+  --track: #dcebdd;
+  --chart-1: #008000;
+  --chart-2: #eda100;
+  --chart-3: #2a78d6;
+  --chart-4: #c7d6c8;
+  --chart-5: #e1ebe2;
   --radius: 1rem;
-  --sidebar: #5b21b6;
+  --sidebar: #008000;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #f8cf37;
-  --sidebar-primary-foreground: #240e4e;
-  --sidebar-accent: rgb(255 255 255 / 0.14);
+  --sidebar-primary: #a4e4ac;
+  --sidebar-primary-foreground: #002809;
+  --sidebar-accent: rgb(0 0 0 / 0.2);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #5b21b6;
-  --sidebar-ring: #f8cf37;
+  --sidebar-border: #008000;
+  --sidebar-ring: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
-  /* Softer than the light theme: deep purples instead of black, and a calmer purple and gold,
-     so nothing glares against the background. */
-  --gold: #e8c65a;
-  --background: #160e28;
-  --foreground: #ebe5f7;
-  --surface: #160e28;
-  --card: #21163b;
-  --card-foreground: #ebe5f7;
-  --popover: #2a1d4a;
-  --popover-foreground: #ebe5f7;
-  --primary: #6b3fc4;
-  --primary-ink: #e8c65a;
-  --secondary: #33245a;
-  --secondary-foreground: #ebe5f7;
-  --muted: #2b1e4c;
-  --muted-foreground: #b3a7cc;
-  --accent: #33245a;
-  --accent-foreground: #ebe5f7;
-  --destructive: #ff8fa0;
-  --border: rgb(255 255 255 / 0.1);
+  /* Green blacks, and a brighter green that carries dark text. */
+  --bright: #22c55e;
+  --on-bright: #052e16;
+  --pale: #5bbe62;
+  --background: #040f06;
+  --foreground: #f2f8f2;
+  --surface: #040f06;
+  --card: #0a170c;
+  --card-foreground: #f2f8f2;
+  --popover: #122015;
+  --popover-foreground: #f2f8f2;
+  --primary: #22c55e;
+  --primary-foreground: #052e16;
+  --primary-ink: #22c55e;
+  --secondary: #18301c;
+  --secondary-foreground: #f2f8f2;
+  --muted: #1a281c;
+  --muted-foreground: #b8cab9;
+  --accent: #17331c;
+  --accent-foreground: #f2f8f2;
+  --destructive: #ff8086;
+  --border: rgb(255 255 255 / 0.14);
   --input: rgb(255 255 255 / 0.42);
-  --ring: #e8c65a;
-  --track: #33245a;
-  --chart-1: #774dd4;
-  --chart-2: #b98d1e;
-  --chart-3: #a486ee;
-  --chart-4: #4d3b7e;
-  --chart-5: #33245a;
-  --sidebar: #371a70;
-  --sidebar-foreground: #ebe5f7;
+  --ring: #22c55e;
+  --track: #1f3323;
+  --chart-1: #16a34a;
+  --chart-2: #d97706;
+  --chart-3: #3987e5;
+  --chart-4: #334234;
+  --chart-5: #1f2d20;
+  --sidebar: #06300e;
+  --sidebar-foreground: #f2f8f2;
   --sidebar-accent: rgb(255 255 255 / 0.14);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #371a70;
-  --sidebar-ring: #e8c65a;
+  --sidebar-border: #06300e;
+  --sidebar-ring: #22c55e;
 }
 
 @layer base {
@@ -127,8 +131,8 @@
     min-height: 100dvh;
   }
   ::selection {
-    background: var(--gold);
-    color: var(--on-gold);
+    background: var(--bright);
+    color: var(--on-bright);
   }
   h1,
   h2,
@@ -169,11 +173,11 @@
   }
 }
 
-/* The sidebar is purple in both themes, so it takes the light inks. */
+/* The sidebar is green in both themes, so it takes the light inks. */
 [data-sidebar='sidebar'] {
-  --muted-foreground: #eadffb;
-  --primary-ink: var(--gold);
-  background-image: radial-gradient(90% 45% at 50% 0%, rgb(255 255 255 / 0.1), transparent);
+  --muted-foreground: #eefaef;
+  --primary-ink: var(--pale);
+  background-image: linear-gradient(transparent, rgb(0 0 0 / 0.18));
 }
 
 /* Native animations, used with animate.enter / animate.leave. */
@@ -212,7 +216,7 @@
   border-radius: var(--radius);
   background: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 16px 40px -12px rgb(36 14 78 / 0.4);
+  box-shadow: 0 16px 40px -12px rgb(0 40 9 / 0.4);
 }
 .cdk-drag-placeholder {
   opacity: 0.35;

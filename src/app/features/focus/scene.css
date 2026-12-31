@@ -1,10 +1,10 @@
 :host {
-  /* White text stays above 4.5:1 on all but the gold (t1), where the page puts a dark backing. */
-  --sky: #5b21b6;
-  --t1: #f8cf37;
-  --t2: #4a1a97;
-  --t3: #371175;
-  --t4: #240e4e;
+  /* White text stays above 4.5:1 on all but the bright green (t1), where the page puts a dark backing. */
+  --sky: #008000;
+  --t1: #00ac00;
+  --t2: #006b04;
+  --t3: #004d07;
+  --t4: #002809;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -12,11 +12,11 @@
   transition: background-color 1400ms ease;
 }
 :host([data-rest='true']) {
-  --sky: #110a1e;
-  --t1: #f8cf37;
-  --t2: #35166b;
-  --t3: #1f0d40;
-  --t4: #090511;
+  --sky: #020a04;
+  --t1: #00ac00;
+  --t2: #06400f;
+  --t3: #042a0a;
+  --t4: #010602;
 }
 svg {
   width: 100%;

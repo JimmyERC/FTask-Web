@@ -1,39 +1,39 @@
 :host {
-  --band: #5b21b6;
-  --gold-tile: #f8cf37;
+  --band: #008000;
+  --pale-tile: #a4e4ac;
   --sheet: #ffffff;
-  --text: #240e4e;
-  --soft: #51466b;
-  --board: #f8cf37;
-  --on-board: #240e4e;
+  --text: #002809;
+  --soft: #4a5a4c;
+  --board: #00ac00;
+  --on-board: #000000;
   --tile: #ffffff;
-  --mark: #5b21b6;
-  --focus: #5b21b6;
-  --end: #f8cf37;
-  --end-word: #240e4e;
-  --end-text: #240e4e;
-  --cta: #240e4e;
+  --mark: #008000;
+  --focus: #008000;
+  --end: #00ac00;
+  --end-word: #002809;
+  --end-text: #000000;
+  --cta: #002809;
   --on-cta: #ffffff;
-  --rule: rgb(36 14 78 / 0.2);
+  --rule: rgb(0 40 9 / 0.2);
   color: var(--text);
 }
 :host-context(.dark) {
-  --sheet: #21163b;
+  --sheet: #0a170c;
   --text: #ffffff;
-  --soft: #c4b8dd;
-  --board: #45258a;
+  --soft: #b8cab9;
+  --board: #06400f;
   --on-board: #ffffff;
-  --tile: #21163b;
-  --mark: #e8c65a;
-  --focus: #8a63dd;
-  --end: #160e28;
-  --end-word: #e8c65a;
+  --tile: #0a170c;
+  --mark: #22c55e;
+  --focus: #16a34a;
+  --end: #040f06;
+  --end-word: #22c55e;
   --end-text: #ffffff;
-  --cta: #e8c65a;
-  --on-cta: #240e4e;
+  --cta: #22c55e;
+  --on-cta: #052e16;
   --rule: rgb(255 255 255 / 0.2);
-  --band: #45258a;
-  --gold-tile: #e8c65a;
+  --band: #06400f;
+  --pale-tile: #e8c65a;
 }
 .sheet {
   position: relative;
@@ -45,7 +45,7 @@
 .white {
   background: var(--sheet);
 }
-.purple {
+.green {
   background: var(--band);
   color: #fff;
 }
@@ -114,11 +114,11 @@ h2 {
   background: var(--mark);
 }
 
-.sheet.purple > * {
+.sheet.green > * {
   max-width: 1300px;
   margin-inline: auto;
 }
-.sheet.purple .wide {
+.sheet.green .wide {
   max-width: 1300px;
 }
 .plans {
@@ -132,10 +132,10 @@ h2 {
   background: var(--tile);
   color: var(--text);
 }
-.plan.gold {
-  --text: #240e4e;
-  --tile: var(--gold-tile);
-  --rule: rgb(36 14 78 / 0.2);
+.plan.pale {
+  --text: #002809;
+  --tile: var(--pale-tile);
+  --rule: rgb(0 40 9 / 0.2);
 }
 .plan h3 {
   font-size: 1.5rem;
@@ -211,7 +211,7 @@ input[type='range'] {
   background: var(--focus);
 }
 .line .rest {
-  background: var(--gold-tile);
+  background: var(--pale-tile);
 }
 .grow-in {
   animation: grow-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
