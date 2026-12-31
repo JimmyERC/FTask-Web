@@ -5,6 +5,7 @@ import { HlmButton } from '@ui/button';
 import { HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
 import { HlmInput } from '@ui/input';
 import { NativeSelect } from '@components/native-select';
+import { notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
@@ -103,6 +104,7 @@ export class GoalItemDialog {
               await this.api.updateItem(item.id, sectionId === item.sectionId ? rest : input),
             );
           }
+          notifySuccess(item ? 'Meta actualizada.' : 'Meta añadida.');
         }),
       },
     },

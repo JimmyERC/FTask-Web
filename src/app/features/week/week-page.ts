@@ -76,7 +76,10 @@ export class WeekPage {
 
   protected toggle(item: WeekItem): Promise<void> {
     this.replace(item.id, { done: !item.done });
-    return this.save(() => this.api.update(item.id, { done: !item.done }));
+    return this.save(
+      () => this.api.update(item.id, { done: !item.done }),
+      item.done ? 'Tarea reabierta.' : 'Tarea completada.',
+    );
   }
 
   protected drop({
@@ -121,7 +124,7 @@ export class WeekPage {
       confirmLabel: 'Eliminar',
       destructive: true,
     });
-    if (confirmed) await this.save(() => this.api.remove(item.id));
+    if (confirmed) await this.save(() => this.api.remove(item.id), 'Tarea eliminada de la semana.');
   }
 
   private replace(id: string, changes: Partial<WeekItem>): void {
@@ -134,8 +137,9 @@ export class WeekPage {
     );
   }
 
-  private async save(work: () => Promise<unknown>): Promise<void> {
-    await attempt(work);
+  /** Without a message, for the changes of order: the row is already where it was dropped. */
+  private async save(work: () => Promise<unknown>, success?: string): Promise<void> {
+    await attempt(work, success);
     this.source.reload();
   }
 }

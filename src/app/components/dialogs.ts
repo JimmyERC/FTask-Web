@@ -1,13 +1,17 @@
 import type { ComponentType } from '@angular/cdk/portal';
 import { inject, Service } from '@angular/core';
+import { BrnDialogService, cssClassesToArray } from '@spartan-ng/brain/dialog';
 import { firstValueFrom } from 'rxjs';
-import { HlmDialogService } from '@ui/dialog';
+import { hlmDialogOverlayClass, HlmDialogService } from '@ui/dialog';
 import { ConfirmDialog, type ConfirmOptions } from './confirm-dialog';
+
+const OVERLAY = cssClassesToArray(hlmDialogOverlayClass);
 
 /** Opens dialogs and waits for their answer; `undefined` means the user closed it. */
 @Service()
 export class Dialogs {
   private readonly dialogs = inject(HlmDialogService);
+  private readonly alerts = inject(BrnDialogService);
 
   open<TResult, TContext extends object = object>(
     component: ComponentType<unknown>,
@@ -22,7 +26,14 @@ export class Dialogs {
     return firstValueFrom(ref.closed$, { defaultValue: undefined });
   }
 
+  /** Asks before something that cannot be undone, so a click outside does not close it. */
   async confirm(options: ConfirmOptions): Promise<boolean> {
-    return (await this.open<boolean>(ConfirmDialog, options, 'sm:max-w-md')) === true;
+    const ref = this.alerts.open<ConfirmOptions, boolean>(
+      ConfirmDialog,
+      undefined,
+      { ...options },
+      { role: 'alertdialog', closeOnOutsidePointerEvents: false, backdropClass: OVERLAY },
+    );
+    return (await firstValueFrom(ref.closed$, { defaultValue: undefined })) === true;
   }
 }

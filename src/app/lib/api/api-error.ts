@@ -75,7 +75,7 @@ function messageFor(status: number, detail = ''): string {
   return (
     BY_STATUS[status] ??
     (status >= 500
-      ? 'FTask no pudo responder. Puede estar despertando: inténtalo en unos segundos.'
+      ? 'FTask no pudo responder. Inténtalo de nuevo en unos segundos.'
       : 'Algo salió mal. Inténtalo de nuevo.')
   );
 }

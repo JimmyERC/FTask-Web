@@ -102,7 +102,7 @@ En **Redirects/Rewrites**, en este orden y ambas de tipo _Rewrite_:
 
 En **Headers**, las cabeceras de `nginx/security-headers.conf` para la ruta `/*`.
 
-La API está en Northflank, que no la duerme, pero tarda unos 3 minutos en arrancar tras un reinicio. Si pasan 10 minutos sin peticiones, la web comprueba con un `GET` que responda antes de enviar la siguiente y, si tarda, lo avisa.
+La API está en Northflank, que no la duerme, pero tarda unos 3 minutos en arrancar tras un reinicio. Si pasan 10 minutos sin peticiones, la web comprueba con un `GET` que responda antes de enviar la siguiente y, solo si está arrancando, lo avisa.
 
 ### Con Docker
 

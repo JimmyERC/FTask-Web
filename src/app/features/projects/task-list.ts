@@ -25,7 +25,7 @@ import { EmptyState } from '@components/empty-state';
 import { LoadError } from '@components/load-error';
 import { PomodoroCount } from '@components/pomodoro-count';
 import { FocusTimer } from '@features/focus/focus-timer';
-import { attempt } from '@lib/feedback';
+import { attempt, notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { onSubmit } from '@lib/forms/submit-errors';
 import { plural } from '@lib/text';
@@ -109,6 +109,7 @@ export class TaskList {
         action: onSubmit(async (): Promise<void> => {
           await this.api.createTask(this.projectId(), { ...this.newTask(), description: '' });
           this.form().reset({ ...NEW_TASK });
+          notifySuccess('Tarea añadida.');
           this.reload();
         }),
       },
@@ -153,8 +154,9 @@ export class TaskList {
         item.id === task.id ? { ...item, status: done ? 'PENDING' : 'COMPLETED' } : item,
       ),
     );
-    await attempt(() =>
-      done ? this.api.reopen('task', task.id) : this.api.complete('task', task.id),
+    await attempt(
+      () => (done ? this.api.reopen('task', task.id) : this.api.complete('task', task.id)),
+      done ? 'Tarea reabierta.' : 'Tarea completada.',
     );
     this.reload();
   }

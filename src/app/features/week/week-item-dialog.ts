@@ -5,6 +5,7 @@ import { HlmButton } from '@ui/button';
 import { HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@ui/dialog';
 import { HlmInput } from '@ui/input';
 import { NativeSelect } from '@components/native-select';
+import { notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
@@ -90,6 +91,7 @@ export class WeekItemDialog {
               await this.api.update(item.id, category === item.category ? rest : input),
             );
           }
+          notifySuccess(item ? 'Tarea actualizada.' : 'Tarea añadida a la semana.');
         }),
       },
     },

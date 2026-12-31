@@ -18,6 +18,7 @@ import { FilterTabs } from '@components/filter-tabs';
 import { NativeSelect } from '@components/native-select';
 import { projectsResource } from '@features/projects/projects-api';
 import { newTaskRow, TaskRows, taskRowsSchema } from '@features/projects/task-rows';
+import { notifySuccess } from '@lib/feedback';
 import { FormError } from '@lib/forms/form-error';
 import { FormFieldLayout } from '@lib/forms/form-field';
 import { onSubmit } from '@lib/forms/submit-errors';
@@ -154,5 +155,6 @@ export class ConvertDialog {
       });
     }
     this.ref.close(true);
+    notifySuccess(this.target() === 'task' ? 'Tarea creada.' : 'Proyecto creado.');
   }
 }

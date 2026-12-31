@@ -1,19 +1,32 @@
 import { Component, computed, input, output } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideTriangleAlert } from '@ng-icons/lucide';
+import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@ui/alert';
 import { HlmButton } from '@ui/button';
 import { toApiError } from '@lib/api/api-error';
 
 /** What a page shows when its data did not load. */
 @Component({
   selector: 'ft-load-error',
-  imports: [HlmButton],
-  host: {
-    role: 'alert',
-    class: 'bg-card shadow-card flex flex-col items-start gap-3 rounded-xl p-6',
-  },
+  imports: [NgIcon, HlmAlert, HlmAlertTitle, HlmAlertDescription, HlmButton],
+  providers: [provideIcons({ lucideTriangleAlert })],
+  host: { class: 'block' },
   template: `
-    <p class="font-medium">No se pudo cargar</p>
-    <p class="text-muted-foreground text-sm">{{ message() }}</p>
-    <button hlmBtn type="button" variant="outline" (click)="retry.emit()">Reintentar</button>
+    <hlm-alert variant="destructive">
+      <ng-icon name="lucideTriangleAlert" />
+      <p hlmAlertTitle>No se pudo cargar</p>
+      <p hlmAlertDescription>{{ message() }}</p>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="sm"
+        class="text-foreground col-start-2 mt-2 w-fit"
+        (click)="retry.emit()"
+      >
+        Reintentar
+      </button>
+    </hlm-alert>
   `,
 })
 export class LoadError {

@@ -1,8 +1,7 @@
 import { Service, signal } from '@angular/core';
 
-/** After this long without an answer, a restart or a sleeping host may have stopped the API. */
+/** After this long without an answer, a restart may have stopped the API. */
 const ASLEEP_AFTER_MS = 10 * 60_000;
-const NOTICE_AFTER_MS = 3_000;
 const RETRY_EVERY_MS = 3_000;
 const GIVE_UP_AFTER_MS = 180_000;
 /** What the hosting answers while the API starts. */
@@ -18,12 +17,12 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 @Service()
 export class ApiWake {
-  private readonly slow = signal(false);
+  private readonly starting = signal(false);
   private lastAnswer = -Infinity;
   private pending?: Promise<void>;
 
-  /** True while the wait is long enough to need an explanation. */
-  readonly waking = this.slow.asReadonly();
+  /** True only while the hosting says that the API is starting, never for a slow answer. */
+  readonly waking = this.starting.asReadonly();
 
   answered(): void {
     this.lastAnswer = Date.now();
@@ -35,7 +34,6 @@ export class ApiWake {
   }
 
   private async wake(): Promise<void> {
-    const notice = setTimeout(() => this.slow.set(true), NOTICE_AFTER_MS);
     const deadline = Date.now() + GIVE_UP_AFTER_MS;
     try {
       while (Date.now() < deadline) {
@@ -45,13 +43,13 @@ export class ApiWake {
         });
         // Without a token it answers 401, which is enough to know that it is up.
         if (!STARTING.has(status)) return this.answered();
+        this.starting.set(true);
         await wait(RETRY_EVERY_MS);
       }
     } catch {
       // No connection or no time left: the real request goes out and explains the failure.
     } finally {
-      clearTimeout(notice);
-      this.slow.set(false);
+      this.starting.set(false);
     }
   }
 }

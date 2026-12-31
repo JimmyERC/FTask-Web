@@ -186,8 +186,9 @@ export class FocusPage {
         item.id === task.id ? { ...item, status: open ? 'COMPLETED' : 'PENDING' } : item,
       ),
     );
-    await attempt(() =>
-      open ? this.api.complete('task', task.id) : this.api.reopen('task', task.id),
+    await attempt(
+      () => (open ? this.api.complete('task', task.id) : this.api.reopen('task', task.id)),
+      open ? 'Tarea completada.' : 'Tarea reabierta.',
     );
     this.tasks.reload();
   }
