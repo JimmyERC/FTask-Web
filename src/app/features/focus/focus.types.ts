@@ -29,6 +29,23 @@ export interface SessionResult {
   task: Pick<Task, 'id' | 'status' | 'estimatedPomodoros' | 'completedPomodoros'>;
 }
 
+/** What a Pomodoro that starts now is in the cycle, as the API decides it. */
+export interface PomodoroCycle {
+  /** From 1 to `interval`. */
+  round: number;
+  interval: number;
+  /** The break that follows that Pomodoro. */
+  nextBreak: 'SHORT' | 'LONG';
+  /** Away for longer, the cycle starts again. */
+  idleLimitMinutes: number;
+}
+
+export interface CompletedPomodoro {
+  /** When it really started: the pauses are not taken out. */
+  startedAt: string;
+  endedAt: string;
+}
+
 export const DEFAULT_SETTINGS: PomodoroSettings = {
   focusMinutes: 25,
   shortBreakMinutes: 5,
