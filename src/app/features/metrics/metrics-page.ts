@@ -10,7 +10,7 @@ import { ProgressRing } from '@components/progress-ring';
 import { SettingsStore } from '@features/focus/settings-store';
 import { goalYearsResource } from '@features/goals/goals-api';
 import { UserStore } from '@features/profile/user-store';
-import { projectsResource, tasksResource } from '@features/projects/projects-api';
+import { allTasksResource, projectsResource } from '@features/projects/projects-api';
 import { formatDay, formatInstant, formatMinutes, todayIn } from '@lib/dates';
 import { estimate } from '@lib/estimate';
 import { withPreviousValue } from '@lib/resource';
@@ -61,7 +61,7 @@ export class MetricsPage {
   protected readonly timelineSource = timelineResource(this.period);
   protected readonly timeline = withPreviousValue(this.timelineSource);
   protected readonly projects = projectsResource();
-  protected readonly tasks = tasksResource();
+  protected readonly tasks = allTasksResource();
   protected readonly estimation = estimationResource();
   protected readonly years = goalYearsResource();
 

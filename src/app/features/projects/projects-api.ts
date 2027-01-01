@@ -17,6 +17,10 @@ export const projectTasksResource = (id: () => string) =>
 export const looseTasksResource = () =>
   httpResource<Task[]>(() => `${TASKS}?withoutProject=true`, { defaultValue: [] });
 
+/** Also those cleared from the lists, so the charts do not lose them. */
+export const allTasksResource = () =>
+  httpResource<Task[]>(() => `${TASKS}?includeCleared=true`, { defaultValue: [] });
+
 export const tasksResource = () => httpResource<Task[]>(() => TASKS, { defaultValue: [] });
 
 type Work = 'project' | 'task';
@@ -59,6 +63,12 @@ export class ProjectsApi {
 
   remove(kind: Work, id: string): Promise<unknown> {
     return this.once(this.http.delete(`${BASE[kind]}/${id}`));
+  }
+
+  /** Takes the completed tasks out of the lists; they still count for the metrics. */
+  clearCompleted(projectId: string | null): Promise<unknown> {
+    const url = projectId ? `${PROJECTS}/${projectId}/tasks` : TASKS;
+    return this.once(this.http.post(`${url}/clear-completed`, null));
   }
 
   private once<T>(request: Observable<T>): Promise<T> {
