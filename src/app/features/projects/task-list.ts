@@ -7,6 +7,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowDown,
   lucideArrowUp,
+  lucideBrushCleaning,
   lucideEllipsis,
   lucideGripVertical,
   lucideLayers,
@@ -61,6 +62,7 @@ const NEW_TASK = { name: '', estimatedPomodoros: 1 };
     provideIcons({
       lucideArrowDown,
       lucideArrowUp,
+      lucideBrushCleaning,
       lucideEllipsis,
       lucideGripVertical,
       lucideLayers,
@@ -93,6 +95,8 @@ export class TaskList {
     openFirst(this.tasks().hasValue() ? this.tasks().value() : []),
   );
   protected readonly openCount = computed(() => this.sorted().filter(isOpen).length);
+
+  protected readonly doneCount = computed(() => this.sorted().length - this.openCount());
 
   private readonly newTask = signal({ ...NEW_TASK });
   protected readonly form = form(
@@ -186,6 +190,25 @@ export class TaskList {
     if (!confirmed) return;
     if (await attempt(() => this.api.remove('task', task.id), 'Tarea eliminada.')) {
       if (this.timer.task()?.id === task.id) this.timer.chooseTask(null);
+      this.reload();
+    }
+  }
+
+  protected async clearCompleted(): Promise<void> {
+    const count = this.doneCount();
+    const confirmed = await this.dialogs.confirm({
+      title: 'Limpiar terminadas',
+      description: `${count === 1 ? 'La tarea terminada saldrá' : `Las ${count} tareas terminadas saldrán`} de la lista para siempre. Tus métricas no cambian.`,
+      confirmLabel: 'Limpiar terminadas',
+    });
+    if (!confirmed) return;
+    if (
+      await attempt(() => this.api.clearCompleted(this.projectId()), 'Tareas terminadas limpiadas.')
+    ) {
+      const current = this.timer.task()?.id;
+      if (this.sorted().some((task) => task.id === current && !isOpen(task))) {
+        this.timer.chooseTask(null);
+      }
       this.reload();
     }
   }
