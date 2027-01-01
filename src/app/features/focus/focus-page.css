@@ -140,7 +140,6 @@ main {
   width: 1.5rem;
   border-radius: 999px;
 }
-
 .task {
   display: grid;
   justify-items: center;

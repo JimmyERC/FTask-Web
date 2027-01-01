@@ -51,15 +51,24 @@
       <p
         class="rounds"
         role="img"
-        [attr.aria-label]="'Sesión ' + timer.round() + ' de ' + rounds().length"
+        [attr.aria-label]="'Sesión ' + timer.cycle().round + ' de ' + rounds().length"
       >
         @for (round of rounds(); track round) {
           <i
-            [class.on]="round < timer.round()"
-            [class.now]="round === timer.round() && !rest()"
+            [class.on]="round < timer.cycle().round"
+            [class.now]="round === timer.cycle().round && !rest()"
           ></i>
         }
       </p>
+      <button
+        type="button"
+        class="absolute bottom-[17%] min-h-9 rounded-full px-3.5 text-sm transition-colors hover:bg-white/20"
+        title="El siguiente Pomodoro será el primero del ciclo"
+        [class.invisible]="timer.cycle().round === 1"
+        (click)="resetCycle()"
+      >
+        Reiniciar ciclo
+      </button>
     </div>
   </div>
 

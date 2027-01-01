@@ -47,7 +47,6 @@ import { FocusTimer } from './focus-timer';
 import { PHASE_LABEL, type Phase } from './focus.types';
 import { Scene } from './scene';
 import { SessionRecorder } from './session-recorder';
-import { SettingsStore } from './settings-store';
 import { TaskPicker } from './task-picker';
 
 @Component({
@@ -90,7 +89,6 @@ export class FocusPage {
   protected readonly prefs = inject(FocusPrefs);
   protected readonly alerts = inject(FocusAlerts);
   protected readonly recorder = inject(SessionRecorder);
-  protected readonly settings = inject(SettingsStore).settings;
 
   private readonly api = inject(ProjectsApi);
   protected readonly tasks = tasksResource();
@@ -118,7 +116,7 @@ export class FocusPage {
     () => this.prefs.notifications() && this.alerts.permission() === 'granted',
   );
   protected readonly rounds = computed(() =>
-    Array.from({ length: this.settings().longBreakInterval }, (_, index) => index + 1),
+    Array.from({ length: this.timer.cycle().interval }, (_, index) => index + 1),
   );
   protected readonly startLabel = computed(() => {
     const status = this.timer.status();
@@ -163,6 +161,7 @@ export class FocusPage {
     effect(() => {
       if (this.recorder.recorded()) this.tasks.reload();
     });
+    void this.timer.syncCycle();
     effect(() => this.panelElement()?.nativeElement.focus());
     inject(DestroyRef).onDestroy(() => {
       if (this.document.fullscreenElement) void this.document.exitFullscreen();
@@ -205,6 +204,10 @@ export class FocusPage {
       notifyWarning(
         'Tu navegador bloquea los avisos de FTask. Permítelos en el candado de la barra de direcciones.',
       );
+  }
+
+  protected async resetCycle(): Promise<void> {
+    await attempt(() => this.timer.resetCycle(), 'Ciclo reiniciado.');
   }
 
   protected toggleSound(): void {

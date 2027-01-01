@@ -75,6 +75,7 @@ src/app
 
 - **El cronómetro se guía por el reloj, no por los ticks.** Guarda la hora de fin, así que acierta aunque el navegador congele la pestaña, y un Web Worker avisa a tiempo en segundo plano. Sigue al recargar y es el mismo en todas las pestañas.
 - **Un Pomodoro no se pierde por la red.** Cada sesión se guarda en el navegador antes de enviarse y se reintenta al volver la conexión. Las que se cortan antes del primer minuto no se registran.
+- **El ciclo hasta el descanso largo lo decide la API.** La web lo pide al empezar cada Pomodoro y solo lo muestra. Si una pausa supera el límite que indica la API, el Pomodoro se descarta: su tiempo queda como interrumpido y empieza uno nuevo.
 - **Una sola renovación de sesión a la vez.** La API rota el refresh token y cierra todas las sesiones si uno se reutiliza, así que las pestañas se turnan con Web Locks.
 - **Los tokens viven en `localStorage`.** Es lo que permite el contrato actual de la API. La CSP, que solo admite scripts propios, reduce el riesgo de que otro código los lea.
 - **Mismo origen siempre.** El navegador llama a `/api` y el servidor (el de desarrollo, Render o nginx) lo reenvía. No hace falta CORS.

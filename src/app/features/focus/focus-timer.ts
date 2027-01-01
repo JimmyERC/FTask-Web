@@ -2,8 +2,10 @@ import { computed, DestroyRef, effect, inject, Service, signal, untracked } from
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, NEVER, switchMap } from 'rxjs';
 import { formatClock } from '@lib/dates';
+import { notifyWarning } from '@lib/feedback';
 import { exclusively } from '@lib/locks';
 import { isRecord, readStored, writeStored } from '@lib/storage';
+import { CycleStore } from './cycle-store';
 import { FocusAlerts } from './focus-alerts';
 import type { FocusTask, Phase } from './focus.types';
 import { SessionRecorder } from './session-recorder';
@@ -26,7 +28,10 @@ interface TimerState {
   endsAt: number;
   /** What was left when it was paused. */
   left: number;
-  finishedFocus: number;
+  /** When the session started, before any pause. */
+  startedAt: number;
+  /** When the last pause began. */
+  pausedAt: number;
   task: FocusTask | null;
 }
 
@@ -37,8 +42,7 @@ const isTimerState = (value: unknown): value is TimerState =>
   ['idle', 'running', 'paused'].includes(value['status'] as string) &&
   typeof value['duration'] === 'number' &&
   typeof value['endsAt'] === 'number' &&
-  typeof value['left'] === 'number' &&
-  typeof value['finishedFocus'] === 'number';
+  typeof value['left'] === 'number';
 
 const initialState = (): TimerState => ({
   id: crypto.randomUUID(),
@@ -47,9 +51,13 @@ const initialState = (): TimerState => ({
   duration: 0,
   endsAt: 0,
   left: 0,
-  finishedFocus: 0,
+  startedAt: 0,
+  pausedAt: 0,
   task: null,
 });
+
+/** One stored by an older version lacks the newest fields. */
+const readState = (): TimerState => ({ ...initialState(), ...readStored(KEY, isTimerState) });
 
 /** The Pomodoro timer. It lives as long as the app, so it keeps going on every page. */
 @Service()
@@ -57,14 +65,14 @@ export class FocusTimer {
   private readonly store = inject(SettingsStore);
   private readonly recorder = inject(SessionRecorder);
   private readonly alerts = inject(FocusAlerts);
+  private readonly cycleStore = inject(CycleStore);
 
-  private readonly state = signal<TimerState>(readStored(KEY, isTimerState) ?? initialState());
+  private readonly state = signal<TimerState>(readState());
   private readonly now = signal(Date.now());
 
   readonly phase = computed(() => this.state().phase);
   readonly status = computed(() => this.state().status);
   readonly task = computed(() => this.state().task);
-  readonly finishedFocus = computed(() => this.state().finishedFocus);
   readonly duration = computed(() => {
     const { status, duration, phase } = this.state();
     return status === 'idle' ? this.lengthOf(phase) : duration;
@@ -77,10 +85,8 @@ export class FocusTimer {
   readonly clock = computed(() => formatClock(this.remaining()));
   /** From 1 (just started) to 0 (finished). */
   readonly ratio = computed(() => (this.duration() ? this.remaining() / this.duration() : 0));
-  /** Which of the sessions before the long break comes now, from 1. */
-  readonly round = computed(
-    () => (this.finishedFocus() % this.store.settings().longBreakInterval) + 1,
-  );
+  /** Which of the sessions before the long break comes now, as the API says. */
+  readonly cycle = this.cycleStore.cycle;
 
   constructor() {
     const alarm =
@@ -106,8 +112,12 @@ export class FocusTimer {
     fromEvent<StorageEvent>(window, 'storage')
       .pipe(takeUntilDestroyed())
       .subscribe(({ key }) => {
-        if (key === KEY) this.state.set(readStored(KEY, isTimerState) ?? initialState());
+        if (key === KEY) this.state.set(readState());
       });
+
+    fromEvent(window, 'online')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => void this.syncCycle());
 
     effect(() => {
       const result = this.recorder.recorded();
@@ -125,6 +135,8 @@ export class FocusTimer {
   start(): void {
     this.alerts.unlock();
     this.now.set(Date.now());
+    this.discardIfAbandoned();
+    if (this.phase() === 'focus' && this.status() === 'idle') void this.cycleStore.refresh();
     this.patch((state) => {
       const fresh = state.status === 'idle';
       const duration = fresh ? this.lengthOf(state.phase) : state.duration;
@@ -132,13 +144,28 @@ export class FocusTimer {
         id: fresh ? crypto.randomUUID() : state.id,
         status: 'running',
         duration,
+        startedAt: fresh ? Date.now() : state.startedAt,
         endsAt: Date.now() + (fresh ? duration : state.left),
       };
     });
   }
 
   pause(): void {
-    this.patch((state) => ({ status: 'paused', left: Math.max(0, state.endsAt - Date.now()) }));
+    this.patch((state) => ({
+      status: 'paused',
+      left: Math.max(0, state.endsAt - Date.now()),
+      pausedAt: Date.now(),
+    }));
+  }
+
+  /** A Pomodoro under way keeps the place it had when it started. */
+  syncCycle(): Promise<void> {
+    const underWay = this.phase() === 'focus' && this.status() !== 'idle';
+    return underWay ? this.cycleStore.flush() : this.cycleStore.refresh();
+  }
+
+  resetCycle(): Promise<void> {
+    return this.cycleStore.reset();
   }
 
   /** Leaves the current session and goes to the next one. */
@@ -188,19 +215,23 @@ export class FocusTimer {
         this.state.set(stored);
         return;
       }
-      const { phase, endsAt, duration, task, finishedFocus } = this.state();
+      const { phase, endsAt, duration, task, startedAt } = this.state();
       const settings = this.store.settings();
       const wasFocus = phase === 'focus';
-      const done = wasFocus ? finishedFocus + 1 : finishedFocus;
       const next: Phase = !wasFocus
         ? 'focus'
-        : done % settings.longBreakInterval === 0
+        : this.cycle().nextBreak === 'LONG'
           ? 'long'
           : 'short';
 
-      this.patch(() => ({ finishedFocus: done }));
       this.goTo(next);
-      if (wasFocus && task) this.report(task, endsAt - duration, endsAt, 'COMPLETED');
+      if (wasFocus) {
+        void this.cycleStore.complete({
+          startedAt: new Date(startedAt || endsAt - duration).toISOString(),
+          endedAt: new Date(endsAt).toISOString(),
+        });
+        if (task) this.report(task, endsAt - duration, endsAt, 'COMPLETED');
+      }
       this.alerts.phaseEnded(next, task?.name);
 
       const present = Date.now() - endsAt < AWAY_MS;
@@ -208,15 +239,28 @@ export class FocusTimer {
     });
   }
 
+  /** Paused for longer than the cycle allows, the Pomodoro does not count: a new one starts. */
+  private discardIfAbandoned(): void {
+    const { phase, status, pausedAt } = this.state();
+    if (phase !== 'focus' || status !== 'paused' || !pausedAt) return;
+    const { idleLimitMinutes } = this.cycle();
+    if (Date.now() - pausedAt <= idleLimitMinutes * 60_000) return;
+    this.reset();
+    notifyWarning(
+      `La pausa pasó de ${idleLimitMinutes} minutos: ese Pomodoro no cuenta y empieza uno nuevo.`,
+    );
+  }
+
   /** What was worked so far still counts as time, though not as a Pomodoro. */
   private interrupt(): void {
-    const { phase, status, duration, task } = this.state();
+    const { phase, status, duration, task, pausedAt } = this.state();
     if (phase !== 'focus' || status === 'idle' || !task) return;
     this.now.set(Date.now());
     const worked = duration - this.remaining();
     if (worked < MIN_INTERRUPTED_MS) return;
-    // The pauses are left out: the session ends now and lasts what was worked.
-    this.report(task, Date.now() - worked, Date.now(), 'INTERRUPTED');
+    // The pauses are left out: the session lasts what was worked until it stopped.
+    const end = (status === 'paused' && pausedAt) || Date.now();
+    this.report(task, end - worked, end, 'INTERRUPTED');
   }
 
   private report(
@@ -234,7 +278,15 @@ export class FocusTimer {
   }
 
   private goTo(phase: Phase): void {
-    this.patch(() => ({ id: crypto.randomUUID(), phase, status: 'idle', duration: 0, left: 0 }));
+    this.patch(() => ({
+      id: crypto.randomUUID(),
+      phase,
+      status: 'idle',
+      duration: 0,
+      left: 0,
+      startedAt: 0,
+      pausedAt: 0,
+    }));
   }
 
   private lengthOf(phase: Phase): number {
